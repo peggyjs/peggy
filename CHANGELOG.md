@@ -12,9 +12,32 @@ Released: TBD
 
 ### New features
 
+- The default tracer now colorizes `rule.enter`, `rule.match`, and
+  `rule.fail` events when `process.stdout` is a TTY.  Set `NO_COLOR` to
+  turn color off, or `FORCE_COLOR` to turn it on when not on a TTY.
+  [#629](https://github.com/peggyjs/peggy/issues/629)
+
 ### Bug fixes
 
-- Use JavaScript syntax highlighting for the online grammar editor to avoid broken highlighting in action blocks. [#627](https://github.com/peggyjs/peggy/issues/627)
+- Fixed the error message when a parse fails and no expectation was recorded,
+  for example when a semantic predicate fails. It used to read
+  `Expected , or undefined but "a" found.` and is now `Unexpected "a".`
+  [#671](https://github.com/peggyjs/peggy/issues/671)
+- Dynamic repetition boundaries are no longer truncated to 32-bit integers,
+  so counts above `2 ** 31` no longer wrap around. Non-numeric counts keep
+  their previous coercion, for example `"1"` stays 1 and `NaN` becomes 0.
+  [#678](https://github.com/peggyjs/peggy/pull/678)
+- Fixed merging of choices between single characters and classes that
+  contain astral (non-BMP) characters.  `"😀" / "🚀"` used to be merged
+  into the range `[😀-🚀]`, so it also matched every character in between,
+  and `"😀" / [a-\uFFFF]` did not match `"😀"` at all.
+  [#681](https://github.com/peggyjs/peggy/pull/681)
+- Escape NUL as `\x00` in generated code when a digit follows it. `"\x001"`
+  made `generate()` throw an octal escape error, and `[\x001]i` matched U+0001.
+  [#670](https://github.com/peggyjs/peggy/pull/670)
+- Use JavaScript syntax highlighting for the online grammar editor to avoid
+  broken highlighting in action blocks.
+  [#627](https://github.com/peggyjs/peggy/issues/627)
 
 5.1.1
 -----
@@ -22,6 +45,7 @@ Released: TBD
 Released: 2026-10-20
 
 ### Bug fixes
+
 - Use a `Map` for the results cache, increasing performance by ~1.9x when caching is enabled as measured by `npm run benchmark -- --cache`
   [#663](https://github.com/peggyjs/peggy/pull/663)
 - Fixed case-insensitive string literals whose lower case has a different

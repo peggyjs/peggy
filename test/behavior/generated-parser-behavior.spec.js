@@ -288,6 +288,13 @@ describe("generated parser behavior", () => {
 
           expect(parser).to.parse("İx", ["İ", "x"]);
         });
+
+        it("matches a NUL followed by a digit", () => {
+          const parser = peg.generate("start = '\\x001'", options);
+
+          expect(parser).to.parse("\x001");
+          expect(parser).to.failToParse("\x01");
+        });
       });
 
       describe("when it matches", () => {
@@ -417,9 +424,20 @@ describe("generated parser behavior", () => {
           });
         });
 
+        it("matches a NUL followed by a digit in classes that use a RegExp", () => {
+          ["i", "u"].forEach(flag => {
+            const parser = peg.generate(`start = [\\x001]${flag}`, options);
+
+            expect(parser).to.parse("\x00");
+            expect(parser).to.parse("1");
+            expect(parser).to.failToParse("\x01");
+          });
+        });
+
         it("matches surrogate code units in non-unicode classes", () => {
           const pair = peg.generate(
-            "start = [\\uD800-\\uDBFF] [\\uDC00-\\uDFFF]", options
+            "start = [\\uD800-\\uDBFF] [\\uDC00-\\uDFFF]",
+            options
           );
           expect(pair).to.parse("\u{1F4A9}", ["\uD83D", "\uDCA9"]);
           expect(pair).to.failToParse("\uDCA9\uD83D");
@@ -450,7 +468,8 @@ describe("generated parser behavior", () => {
 
         it("matches classes in loops up to the end of input", () => {
           const parser = peg.generate(
-            "start = $[a-zA-Z_]+ $[^;]* ';'?", options
+            "start = $[a-zA-Z_]+ $[^;]* ';'?",
+            options
           );
           expect(parser).to.parse("abc_DEF xyz;", ["abc_DEF", " xyz", ";"]);
           expect(parser).to.parse("abc def", ["abc", " def", null]);
@@ -460,10 +479,12 @@ describe("generated parser behavior", () => {
 
         it("matches simple classes mixed with case-insensitive and unicode classes", () => {
           const parser = peg.generate(
-            "start = [a-z] [0-9a-f]i [^\\p{L}]u [^,]", options
+            "start = [a-z] [0-9a-f]i [^\\p{L}]u [^,]",
+            options
           );
           expect(parser).to.parse(
-            "aF\u{1F4A9}x", ["a", "F", "\u{1F4A9}", "x"]
+            "aF\u{1F4A9}x",
+            ["a", "F", "\u{1F4A9}", "x"]
           );
           expect(parser).to.parse("z0!\uD83D", ["z", "0", "!", "\uD83D"]);
           expect(parser).to.failToParse("A0!x");
@@ -1799,6 +1820,32 @@ describe("generated parser behavior", () => {
           expect(parser).to.failToParse("aaa", {
             expected: [{ type: "end" }],
           });
+
+          // Large numeric boundaries are not truncated to int32
+          parser = peg.generate("start = 'a'|..{ return Infinity; }|", options);
+          expect(parser).to.parse("aaa", ["a", "a", "a"]);
+
+          parser = peg.generate("start = 'a'|{ return Infinity; }..|", options);
+          expect(parser).to.failToParse("aaa");
+
+          parser = peg.generate("start = 'a'|..{ return 2 ** 32; }|", options);
+          expect(parser).to.parse("aaa", ["a", "a", "a"]);
+
+          parser = peg.generate("start = 'a'|{ return 2 ** 32; }..|", options);
+          expect(parser).to.failToParse("aaa");
+
+          // Non-numeric boundaries still coerce like "| 0"
+          parser = peg.generate("start = 'a'|..{ return '1'; }|", options);
+          expect(parser).to.parse("a", ["a"]);
+          expect(parser).to.failToParse("aa", {
+            expected: [{ type: "end" }],
+          });
+
+          parser = peg.generate("start = 'a'|{ return '1'; }..|", options);
+          expect(parser).to.parse("a", ["a"]);
+
+          parser = peg.generate("start = 'a'|..{ return NaN; }|", options);
+          expect(parser).to.failToParse("aaa");
         });
       });
 
@@ -2902,6 +2949,29 @@ describe("generated parser behavior", () => {
 
           expect(parser).to.failToParse("d");
         });
+
+        it("does not match characters between astral alternatives", () => {
+          const parser = peg.generate("start = '\u{1F600}' / '\u{1F680}'", options);
+
+          expect(parser).to.parse("\u{1F600}");
+          expect(parser).to.parse("\u{1F680}");
+          expect(parser).to.failToParse("\u{1F642}");
+        });
+
+        it("does not match characters between BMP and astral alternatives", () => {
+          const parser = peg.generate("start = '\uD7FF' / '\u{10000}'", options);
+
+          expect(parser).to.parse("\uD7FF");
+          expect(parser).to.parse("\u{10000}");
+          expect(parser).to.failToParse("\uE000");
+        });
+
+        it("keeps astral alternatives next to a BMP range", () => {
+          const parser = peg.generate("start = '\u{1F600}' / [a-\uFFFF]", options);
+
+          expect(parser).to.parse("\u{1F600}");
+          expect(parser).to.parse("b");
+        });
       });
     });
 
@@ -2998,6 +3068,26 @@ describe("generated parser behavior", () => {
 
           expect(parser).to.failToParse("b", {
             message: "Expected \"a\" but \"b\" found.",
+          });
+        });
+
+        it("builds message correctly with no expectations", () => {
+          const parser = peg.generate("start = 'a' &{ return false; }", options);
+
+          expect(parser).to.failToParse("a", {
+            expected: [],
+            message: "Unexpected \"a\".",
+          });
+          expect(parser).to.failToParse("ab", {
+            expected: [],
+            message: "Unexpected \"a\".",
+          });
+
+          const parser2 = peg.generate("start = !{ return true; }", options);
+
+          expect(parser2).to.failToParse("", {
+            expected: [],
+            message: "Unexpected end of input.",
           });
         });
 
