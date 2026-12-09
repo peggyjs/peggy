@@ -178,7 +178,9 @@ function peg$parse(input, options) {
   let peg$currPos = options.peg$currPos | 0;
   let peg$savedPos = peg$currPos;
   const peg$posDetailsCache = [{ line: 1, column: 1 }];
-  let peg$maxFailPos = peg$currPos;
+  let peg$maxFailPos = options.peg$maxFailPos !== undefined
+    ? options.peg$maxFailPos
+    : peg$currPos;
   let peg$maxFailExpected = options.peg$maxFailExpected || [];
   let peg$silentFails = options.peg$silentFails | 0;
 
@@ -352,6 +354,7 @@ function peg$parse(input, options) {
       peg$currPos: peg$currPos,
       peg$silentFails: peg$silentFails,
       peg$library: true,
+      peg$maxFailPos: peg$maxFailPos,
       peg$maxFailExpected: peg$maxFailExpected
     });
     const res = lib.parse(input, opts);

@@ -35,6 +35,12 @@ Released: TBD
 - Escape NUL as `\x00` in generated code when a digit follows it. `"\x001"`
   made `generate()` throw an octal escape error, and `[\x001]i` matched U+0001.
   [#670](https://github.com/peggyjs/peggy/pull/670)
+- Calling an imported rule no longer loses the position of the furthest
+  failure.  With `import { num } from "./num.js"` and
+  `start = "a" "b" "c" / "a" num`, the input `abx` used to fail with
+  `Expected "c" or [0-9] but "b" found.` at offset 1, and now fails with
+  `Expected "c" but "x" found.` at offset 2, the same as when `num` is
+  defined in the grammar itself.
 
 5.1.1
 -----
