@@ -1089,6 +1089,10 @@ export interface ParserOptions {
    */
   peg$silentFails?: number;
   /**
+   * Offset of the pending expectations.
+   */
+  peg$maxFailPos?: number;
+  /**
    * Pending list of expectations.
    */
   peg$maxFailExpected?: parser.Expectation[];
