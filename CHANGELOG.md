@@ -41,6 +41,7 @@ Released: TBD
   `Expected "c" or [0-9] but "b" found.` at offset 1, and now fails with
   `Expected "c" but "x" found.` at offset 2, the same as when `num` is
   defined in the grammar itself.
+  [#682](https://github.com/peggyjs/peggy/pull/682)
 
 5.1.1
 -----
