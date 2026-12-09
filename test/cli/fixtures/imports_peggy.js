@@ -482,12 +482,17 @@ function peg$parse(input, options) {
       peg$fail(peg$endExpectation());
     }
 
+    const found = peg$maxFailPos < input.length
+      ? peg$getUnicode(peg$maxFailPos)
+      : null;
+
     throw peg$buildStructuredError(
       peg$maxFailExpected,
-      peg$maxFailPos < input.length ? peg$getUnicode(peg$maxFailPos) : null,
-      peg$maxFailPos < input.length
-        ? peg$computeLocation(peg$maxFailPos, peg$maxFailPos + 1)
-        : peg$computeLocation(peg$maxFailPos, peg$maxFailPos)
+      found,
+      peg$computeLocation(
+        peg$maxFailPos,
+        peg$maxFailPos + (found === null ? 0 : found.length)
+      )
     );
   }
   if (options.peg$library) {

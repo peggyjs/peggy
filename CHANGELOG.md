@@ -42,6 +42,10 @@ Released: TBD
   `Expected "c" but "x" found.` at offset 2, the same as when `num` is
   defined in the grammar itself.
   [#682](https://github.com/peggyjs/peggy/pull/682)
+- The location of a syntax error now covers the whole found character when
+  it is astral (non-BMP).  For `"😀"`, `location.end` used to point between
+  the two UTF-16 code units of the character.
+  [#685](https://github.com/peggyjs/peggy/pull/685)
 
 5.1.1
 -----
