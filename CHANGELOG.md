@@ -35,6 +35,9 @@ Released: TBD
 - Escape NUL as `\x00` in generated code when a digit follows it. `"\x001"`
   made `generate()` throw an octal escape error, and `[\x001]i` matched U+0001.
   [#670](https://github.com/peggyjs/peggy/pull/670)
+- Use JavaScript syntax highlighting for the online grammar editor to avoid
+  broken highlighting in action blocks.
+  [#627](https://github.com/peggyjs/peggy/issues/627)
 
 5.1.1
 -----
