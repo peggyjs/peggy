@@ -10,9 +10,8 @@ allowBuilds:
   esbuild: true
   unrs-resolver: false
 overrides:
-  minimatch: ~11.0.9
-  glob: ~14.0.6
+  minimatch: ~11.0.12
+  glob: ~15.0.0
   "micromark-extension-math@3.1.0>katex": 0.19.1
 minimumReleaseAgeExclude:
-  - '@peggyjs/eslint-config@6.0.19'
-  - package-extract@4.0.3
+  - minimatch@11.0.12
