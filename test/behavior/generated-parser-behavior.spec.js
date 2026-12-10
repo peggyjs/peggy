@@ -2577,6 +2577,12 @@ describe("generated parser behavior", () => {
 
           parser = peg.generate("start = 'a' @'b' 'c' / 'd' 'e' @'f'", options);
           expect(parser).to.parse("def", "f");
+
+          parser = peg.generate("start = 'a' ( @'b' 'c' ) { return text(); }", options);
+          expect(parser).to.parse("abc", "abc");
+
+          parser = peg.generate("start = ( @'b' 'c' / 'd' )* { return text(); }", options);
+          expect(parser).to.parse("bcdbc", "bcdbc");
         });
 
         it("plucks a multiple values", () => {
