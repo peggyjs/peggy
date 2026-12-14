@@ -46,6 +46,11 @@ Released: TBD
   it is astral (non-BMP).  For `"😀"`, `location.end` used to point between
   the two UTF-16 code units of the character.
   [#685](https://github.com/peggyjs/peggy/pull/685)
+- A pluck in parentheses no longer conflicts with an action block outside
+  of them.  `start = "a" (@"b" "c") { return text(); }` used to fail to
+  compile with `"@" cannot be used with an action block`, although
+  parentheses start a new pluck context and the same rule with a label,
+  `start = "a" x:(@"b" "c") { return text(); }`, was accepted.
 
 5.1.1
 -----
