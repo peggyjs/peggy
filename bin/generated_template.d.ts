@@ -187,6 +187,8 @@ export interface ParseOptions<T extends StartRuleNames = $$$DefaultStartRule$$$>
   // Internal use only:
   peg$silentFails?: number;
   // Internal use only:
+  peg$maxFailPos?: number;
+  // Internal use only:
   peg$maxFailExpected?: Expectation[];
   // Extra application-specific properties
   [key: string]: unknown;

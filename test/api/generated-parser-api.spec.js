@@ -38,6 +38,40 @@ describe("generated parser API", () => {
       expect(result.peg$throw).to.throw('Expected "a" or end of input but "b" found.');
     });
 
+    it("keeps the furthest failure when calling an imported rule", () => {
+      function load(source, deps) {
+        const mod = { exports: {} };
+        // eslint-disable-next-line no-new-func
+        new Function("module", "exports", "require", source)(
+          mod,
+          mod.exports,
+          id => deps[id]
+        );
+        return mod.exports;
+      }
+      const opts = { output: "source", format: "commonjs" };
+      const num = load(peg.generate("num = [0-9]+", opts), {});
+      function generate(start) {
+        return load(peg.generate(
+          `import { num } from './num.js'\nstart = ${start}`,
+          opts
+        ), { "./num.js": num });
+      }
+
+      // The errors must be the same as if num were defined in the grammar.
+      // "c" fails at offset 2, past the offset 1 where num is called.
+      const past = generate("'a' 'b' 'c' / 'a' num");
+      expect(() => past.parse("abx"))
+        .to.throw(past.SyntaxError, 'Expected "c" but "x" found.')
+        .with.nested.property("location.start.offset", 2);
+
+      // "x" fails at offset 1, short of the offset 2 where num is called.
+      const short = generate("('a' 'x' / 'ab') num");
+      expect(() => short.parse("abz"))
+        .to.throw(short.SyntaxError, 'Expected [0-9] but "z" found.')
+        .with.nested.property("location.start.offset", 2);
+    });
+
     // Regression: https://github.com/peggyjs/peggy/pull/197
     it("correctly describe character class in syntax error", () => {
       const parser = peg.generate("start = [123-5]");

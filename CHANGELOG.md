@@ -35,6 +35,22 @@ Released: TBD
 - Escape NUL as `\x00` in generated code when a digit follows it. `"\x001"`
   made `generate()` throw an octal escape error, and `[\x001]i` matched U+0001.
   [#670](https://github.com/peggyjs/peggy/pull/670)
+- Calling an imported rule no longer loses the position of the furthest
+  failure.  With `import { num } from "./num.js"` and
+  `start = "a" "b" "c" / "a" num`, the input `abx` used to fail with
+  `Expected "c" or [0-9] but "b" found.` at offset 1, and now fails with
+  `Expected "c" but "x" found.` at offset 2, the same as when `num` is
+  defined in the grammar itself.
+  [#682](https://github.com/peggyjs/peggy/pull/682)
+- The location of a syntax error now covers the whole found character when
+  it is astral (non-BMP).  For `"😀"`, `location.end` used to point between
+  the two UTF-16 code units of the character.
+  [#685](https://github.com/peggyjs/peggy/pull/685)
+- A pluck in parentheses no longer conflicts with an action block outside
+  of them.  `start = "a" (@"b" "c") { return text(); }` used to fail to
+  compile with `"@" cannot be used with an action block`, although
+  parentheses start a new pluck context and the same rule with a label,
+  `start = "a" x:(@"b" "c") { return text(); }`, was accepted.
 - Check nested repetition expressions for possible infinite loops, including
   those inside consuming `*`, `+`, and bounded repetition expressions.
   [#674](https://github.com/peggyjs/peggy/issues/674)

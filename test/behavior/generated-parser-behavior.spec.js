@@ -2577,6 +2577,12 @@ describe("generated parser behavior", () => {
 
           parser = peg.generate("start = 'a' @'b' 'c' / 'd' 'e' @'f'", options);
           expect(parser).to.parse("def", "f");
+
+          parser = peg.generate("start = 'a' ( @'b' 'c' ) { return text(); }", options);
+          expect(parser).to.parse("abc", "abc");
+
+          parser = peg.generate("start = ( @'b' 'c' / 'd' )* { return text(); }", options);
+          expect(parser).to.parse("bcdbc", "bcdbc");
         });
 
         it("plucks a multiple values", () => {
@@ -3157,6 +3163,27 @@ describe("generated parser behavior", () => {
               source: undefined,
               start: { offset: 1, line: 1, column: 2 },
               end: { offset: 2, line: 1, column: 3 },
+            },
+          });
+        });
+
+        it("reports position correctly at an astral character", () => {
+          const parser = peg.generate("start = 'a'", options);
+
+          expect(parser).to.failToParse("\u{1F600}", {
+            found: "\u{1F600}",
+            location: {
+              source: undefined,
+              start: { offset: 0, line: 1, column: 1 },
+              end: { offset: 2, line: 1, column: 3 },
+            },
+          });
+          expect(parser).to.failToParse("a\u{1F600}", {
+            found: "\u{1F600}",
+            location: {
+              source: undefined,
+              start: { offset: 1, line: 1, column: 2 },
+              end: { offset: 3, line: 1, column: 4 },
             },
           });
         });

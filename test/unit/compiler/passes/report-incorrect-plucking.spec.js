@@ -60,4 +60,16 @@ describe("compiler pass |reportIncorrectPlucking|", () => {
 
     `);
   });
+
+  it("allows plucking in parentheses next to an action block", () => {
+    expect(pass).not.to.reportError(`
+
+      start1 =     (@'1' '2')       { /* empty action block */ }
+      start2 = '1' (@'2' '3')       { /* empty action block */ }
+      start3 = '1' (@'2' '3')*      { /* empty action block */ }
+      start4 =     (@'1' '2' / '3') { /* empty action block */ }
+      start5 = '1'|.., '2' @'3'|    { /* empty action block */ }
+
+    `);
+  });
 });
