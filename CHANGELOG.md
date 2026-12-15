@@ -19,6 +19,11 @@ Released: TBD
 
 ### Bug fixes
 
+- An undefined label used as a repetition boundary is now reported as a
+  `GrammarError` instead of being silently treated as a count of `0`. For
+  example `start = "a"|n|` (with no `n` label in scope) used to compile to a
+  parser that matched zero repetitions.
+  [#688](https://github.com/peggyjs/peggy/issues/688)
 - Fixed the error message when a parse fails and no expectation was recorded,
   for example when a semantic predicate fails. It used to read
   `Expected , or undefined but "a" found.` and is now `Unexpected "a".`
