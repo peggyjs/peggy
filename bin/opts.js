@@ -268,7 +268,11 @@ async function refineOptions(cmd, inputFiles, cliOptions) {
     );
   if (progOptions.dependency) {
     for (const dep of progOptions.dependency) {
-      const [name, val] = dep.split(":");
+      // Only split on the first colon, so that module specifiers like
+      // "node:fs" are kept intact.
+      const colon = dep.indexOf(":");
+      const name = (colon === -1) ? dep : dep.slice(0, colon);
+      const val = (colon === -1) ? "" : dep.slice(colon + 1);
       parserOptions.dependencies[name] = val ? val : name;
     }
   }
