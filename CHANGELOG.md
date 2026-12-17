@@ -42,6 +42,9 @@ Released: TBD
   `Expected "c" but "x" found.` at offset 2, the same as when `num` is
   defined in the grammar itself.
   [#682](https://github.com/peggyjs/peggy/pull/682)
+- The `-d/--dependency` CLI option now splits only on the first colon, so
+  `-d fs:node:fs` requires `"node:fs"` instead of `"node"`.
+  [#691](https://github.com/peggyjs/peggy/issues/691)
 - The location of a syntax error now covers the whole found character when
   it is astral (non-BMP).  For `"😀"`, `location.end` used to point between
   the two UTF-16 code units of the character.
