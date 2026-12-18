@@ -56,6 +56,9 @@ Released: TBD
   compile with `"@" cannot be used with an action block`, although
   parentheses start a new pluck context and the same rule with a label,
   `start = "a" x:(@"b" "c") { return text(); }`, was accepted.
+- Check nested repetition expressions for possible infinite loops, including
+  those inside consuming `*`, `+`, and bounded repetition expressions.
+  [#674](https://github.com/peggyjs/peggy/issues/674)
 
 5.1.1
 -----
