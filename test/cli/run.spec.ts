@@ -1240,6 +1240,24 @@ bar = '2'
     });
 
     await exec({
+      args: ["-t", "2", "-S", "bar", "--allowed-start-rules", "foo,bar"],
+      stdin: `\
+foo='1' { throw new Error('bar') }
+bar = '2'
+`,
+      expected: "'2'\n",
+    });
+
+    await exec({
+      args: ["-t", "2", "-S", "bar", "--allowed-start-rules", "*"],
+      stdin: `\
+foo='1' { throw new Error('bar') }
+bar = '2'
+`,
+      expected: "'2'\n",
+    });
+
+    await exec({
       args: ["-T", packageJson, grammarFile],
       expected: /name: 'peggy',$/m, // Output is JS, not JSON
     });

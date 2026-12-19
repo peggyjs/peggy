@@ -487,6 +487,7 @@ declare function ParseFunction<Options extends ParseOptions<StartRuleNames>>(
       const opts = {
         grammarSource: this.progOptions.testGrammarSource,
         peg$library: this.progOptions.library,
+        startRule: this.parserOptions.startRule,
       };
 
       const results = await fromMem(source, {
