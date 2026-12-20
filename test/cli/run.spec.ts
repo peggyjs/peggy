@@ -534,6 +534,18 @@ Options:
     });
 
     await exec({
+      args: ["-d", "fs:node:fs"],
+      stdin: "foo = '1' { return fs.readFileSync; }",
+      expected: /fs = require\("node:fs"\)/,
+    });
+
+    await exec({
+      args: ["-d", "fs:node:fs", "--format", "es"],
+      stdin: "foo = '1' { return fs.readFileSync; }",
+      expected: /import fs from "node:fs"/,
+    });
+
+    await exec({
       args: ["--dependency"],
       stdin: "foo = '1' { return new c.Command(); }",
       errorCode: "commander.optionMissingArgument",
