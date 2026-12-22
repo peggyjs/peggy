@@ -3423,6 +3423,60 @@ Error: Expected "import", "{", code block, comment, end of line, identifier, or 
       }
     });
 
+    it("counts a bare CR as a line break", () => {
+      // "\n", "\r\n" and a bare "\r" (old Mac OS) each end one line.
+      function formatError(grammar, text) {
+        const parser = peg.generate(grammar);
+        const source = { source: "input", text };
+        let er = null;
+        try {
+          parser.parse(text, { grammarSource: "input" });
+        } catch (e) {
+          er = e;
+        }
+        expect(er).to.be.an.instanceof(parser.SyntaxError);
+        return [er.location.start, er.format([source])];
+      }
+
+      let [start, text] = formatError('start = "a\\r" "b\\r" "x"', "a\rb\rc");
+      expect(start).to.eql({ offset: 4, line: 3, column: 1 });
+      expect(text).to.equal(`\
+Error: Expected "x" but "c" found.
+ --> input:3:1
+  |
+3 | c
+  | ^`);
+
+      [start, text] = formatError('start = "a\\r\\n" "b\\r" "x"', "a\r\nb\rc");
+      expect(start).to.eql({ offset: 5, line: 3, column: 1 });
+      expect(text).to.equal(`\
+Error: Expected "x" but "c" found.
+ --> input:3:1
+  |
+3 | c
+  | ^`);
+
+      [start] = formatError('start = "a\\r" "x"', "a\r");
+      expect(start).to.eql({ offset: 2, line: 2, column: 1 });
+    });
+
+    it("reports grammar errors on the right line after a bare CR", () => {
+      const source = { source: "stdin", text: 'start = "a"\rfoo = bar' };
+      let er = null;
+      try {
+        peg.generate(source.text, { grammarSource: source.source });
+      } catch (e) {
+        er = e;
+      }
+      expect(er).to.be.an.instanceof(peg.GrammarError);
+      expect(er.format([source])).to.equal(`\
+error: Rule "bar" is not defined
+ --> stdin:2:7
+  |
+2 | foo = bar
+  |       ^^^`);
+    });
+
     it("detects infinite loops before other errors", () => {
       try {
         peg.generate(`
