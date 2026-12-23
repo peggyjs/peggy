@@ -62,6 +62,10 @@ Released: TBD
 - The CLI now uses the `-S/--start-rule` rule when testing with `-t` or `-T`,
   even if `--allowed-start-rules` lists another rule first or is `*`.
   `peggy --allowed-start-rules foo,bar -S bar -t 2` used to start from `foo`.
+- (chore) Peggy's own test setup now keeps test files out of coverage when the
+  path to the checkout contains regular expression characters, such as the dot
+  in `C:\dev\.work\peggy`. This made the "handles plugins" test fail.
+  [#686](https://github.com/peggyjs/peggy/issues/686)
 
 5.1.1
 -----
