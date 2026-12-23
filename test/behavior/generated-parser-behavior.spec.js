@@ -2438,6 +2438,26 @@ describe("generated parser behavior", () => {
           expect(parser).to.failToParse("a~a~a~");
           expect(parser).to.failToParse("a~a~a~a");
         });
+
+        it("correctly pass external references to labels to delimiter when boundaries are functions", () => {
+          const boundaries = [
+            "{ return 2; }..",
+            "..{ return 3; }",
+            "{ return 2; }..{ return 3; }",
+            "{ return 2; }",
+          ];
+
+          boundaries.forEach(boundary => {
+            const parser = peg.generate(
+              "start = sep:. items:'a'|" + boundary + ", d:. &{ return d === sep; }| { return items; }",
+              options
+            );
+
+            expect(parser).to.parse("~a~a", ["a", "a"]);
+            expect(parser).to.parse("-a-a", ["a", "a"]);
+            expect(parser).to.failToParse("~a-a");
+          });
+        });
       });
     });
 
