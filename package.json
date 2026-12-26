@@ -5,6 +5,7 @@
   "files": [
     "AUTHORS",
     "bin/*.js",
+    "bin/*.mjs",
     "bin/*.d.ts",
     "lib",
     "browser"
@@ -37,6 +38,7 @@
     "examples": "node bin/peggy.js -c docs/js/options.js docs/js/examples.peggy",
     "set_version": "package-extract -o lib/version.js -dcs && package-extract -u -o docs/index.html -r '(?<=https:\\/\\/unpkg.com\\/peggy@)(?<version>\\d+\\.\\d+\\.\\d+)(?=\\/browser\\/peggy\\.min\\.js)'",
     "lint": "eslint .",
+    "typecheck": "tsc --build && rimraf build/ts build/ts-cli build/ts-web-test",
     "docs": "cd docs && npm run build",
     "test": "node --experimental-vm-modules node_modules/jest/bin/jest.js",
     "test:web": "cd web-test && npm test",
@@ -46,7 +48,7 @@
     "deploy": "cpy --flat browser/peggy.min.js docs/vendor/peggy/",
     "coverage": "npm run rollup && npm run parser -- -m inline && npm test",
     "ts": "tsup",
-    "build": "npm run clean && npm run make && npm run lint && npm run audit",
+    "build": "npm run clean && npm run make && npm run typecheck && npm run lint && npm run audit",
     "make": "npm run parser && npm run ts && npm run examples && npm run docs && npm run headers && npm run deploy",
     "audit": "npm run test && npm run benchmark",
     "tidy": "rimraf build",
@@ -82,7 +84,7 @@
   },
   "dependencies": {
     "@peggyjs/from-mem": "4.0.2",
-    "commander": "^14.0.3",
+    "commander": "^15.1.0",
     "source-map-generator": "2.0.7"
   },
   "browserslist": [
@@ -90,6 +92,6 @@
   ],
   "packageManager": "pnpm@12.30.1",
   "engines": {
-    "node": ">=22"
+    "node": ">=22.12.0"
   }
 }

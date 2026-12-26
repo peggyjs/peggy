@@ -13,10 +13,15 @@ module.exports = {
   "testMatch": [
     "**/*.spec.js",
     "**/*.spec.ts",
+    "**/*.spec.mts",
     "**/*.test-d.ts",
   ],
   "transform": {
-    "^.+\\.ts$": ["ts-jest", { "tsconfig":"test/tsconfig.json" }],
+    "^.+\\.(?:m)?ts$": ["ts-jest", {
+      "useESM": true,
+      "tsconfig": "test/tsconfig.jest.json",
+    }],
   },
+  "extensionsToTreatAsEsm": [".ts", ".mts"],
   "testTimeout": 20000,
 };

@@ -1,13 +1,12 @@
-"use strict";
-
 /**
  * @fileoverview Utility functions for CLI
  */
 
-const { InvalidArgumentError } = require("commander");
-const assert = require("assert");
-const fs = require("fs");
-const path = require("path");
+import * as fs from "node:fs";
+import * as path from "node:path";
+import { Buffer } from "node:buffer";
+import { InvalidArgumentError } from "commander";
+import assert from "node:assert";
 
 /**
  * @typedef {import("node:stream").Readable} Readable
@@ -45,17 +44,16 @@ function isErrno(er) {
  * the original object as we go.
  *
  * @template {object} T
+ * @template {keyof T} K
  * @param {T} obj Object to select from
- * @param {string[]} sel
- * @returns {Pick<T, sel>}
+ * @param {K[]} sel
+ * @returns {Pick<T, K>}
  */
 function select(obj, sel) {
   const ret = Object.create(null);
   for (const s of sel) {
     if (Object.prototype.hasOwnProperty.call(obj, s)) {
-      // @ts-expect-error Object is not a map
       ret[s] = obj[s];
-      // @ts-expect-error Object is not a map
       delete obj[s];
     }
   }
@@ -147,7 +145,7 @@ function replaceExt(filename, ext) {
   ) + ext;
 }
 
-module.exports = {
+export {
   commaArg,
   mkFileDir,
   isER,

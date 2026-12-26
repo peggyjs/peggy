@@ -1,33 +1,17 @@
-"use strict";
+import * as fs from "node:fs";
+import * as path from "node:path";
+import * as util from "node:util";
+import { Command, CommanderError, InvalidArgumentError, Option } from "commander";
+import { addExtraOptionsJSON, refineOptions } from "./opts.mjs";
+import { commaArg, isER, mkFileDir, moreJSON, readStream, replaceExt } from "./utils.mjs";
+import { Buffer } from "node:buffer";
+import GrammarError from "../lib/grammar-error.js";
+import assert from "node:assert";
+import { createRequire } from "node:module";
+import peggy from "../lib/peg.js";
+import process from "node:process";
 
-const {
-  Command,
-  CommanderError,
-  InvalidArgumentError,
-  Option,
-} = require("commander");
-const {
-  addExtraOptionsJSON,
-  refineOptions,
-} = require("./opts.js");
-const {
-  isER,
-  commaArg,
-  moreJSON,
-  readStream,
-  mkFileDir,
-  replaceExt,
-} = require("./utils.js");
-const Module = require("module");
-const assert = require("assert");
-const fs = require("fs");
-const path = require("path");
-const peggy = require("../lib/peg.js");
-const util = require("util");
-const GrammarError = require("../lib/grammar-error.js");
-
-exports.CommanderError = CommanderError;
-exports.InvalidArgumentError = InvalidArgumentError;
+const moduleDir = import.meta.dirname;
 
 const MODULE_FORMATS = ["amd", "bare", "commonjs", "es", "globals", "umd"];
 
@@ -42,7 +26,7 @@ const MODULE_FORMATS = ["amd", "bare", "commonjs", "es", "globals", "umd"];
 
 /**
  * @typedef {object} Stdio
- * @property {import("./utils.js").Readable} in StdIn.
+ * @property {import("./utils.mjs").Readable} in StdIn.
  * @property {Writable} out StdOut.
  * @property {Writable} err StdErr.
  */
@@ -78,7 +62,7 @@ class PeggyCLI extends Command {
 
     /** @type {import("../lib/peg.js").SourceOptionsBase<"ast">} */
     this.parserOptions = Object.create(null);
-    /** @type {import("./opts.js").ProgOptions} */
+    /** @type {import("./opts.mjs").ProgOptions} */
     this.progOptions = Object.create(null);
     /** @type {string=} */
     this.lastError = undefined;
@@ -394,11 +378,7 @@ class PeggyCLI extends Command {
           }
         });
       } else {
-        outputStream.end(source, (/** @type {any} */ err) => {
-          if (!err) {
-            resolve();
-          }
-        });
+        outputStream.end(source, resolve);
       }
     });
   }
@@ -411,7 +391,7 @@ class PeggyCLI extends Command {
     if (!this.progOptions.dtsFile) {
       return;
     }
-    const templateFile = path.join(__dirname, "generated_template.d.ts");
+    const templateFile = path.join(moduleDir, "generated_template.d.ts");
     this.verbose("CLI reading DTS template from '%s'", templateFile);
     let template = await fs.promises.readFile(templateFile, "utf8");
     let startRules = this.parserOptions.allowedStartRules
@@ -533,7 +513,7 @@ return util.inspect(results, {
           this.std.in.resume();
           input.text = await readStream(this.std.in);
         } else if (source.startsWith("npm:")) {
-          const req = Module.createRequire(prevSource);
+          const req = createRequire(prevSource);
           prevSource = req.resolve(source.slice(4)); // Skip "npm:"
           input.source = prevSource;
           input.text = await fs.promises.readFile(prevSource, "utf8");
@@ -693,9 +673,9 @@ return util.inspect(results, {
    *
    * @returns {Promise<number>}
    */
-  main() {
+  async main() {
     if (this.progOptions.watch) {
-      const Watcher = require("./watcher.js"); // Lazy: usually not needed.
+      const { default: Watcher } = await import("./watcher.js"); // Lazy: usually not needed.
       const hasTest = this.progOptions.test || this.progOptions.testFile;
       const watchFiles = [...this.progOptions.inputFiles];
       if (this.progOptions.testFile) {
@@ -728,4 +708,4 @@ return util.inspect(results, {
   }
 }
 
-exports.PeggyCLI = PeggyCLI;
+export { CommanderError, InvalidArgumentError, PeggyCLI };

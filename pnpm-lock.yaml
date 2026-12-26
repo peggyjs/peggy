@@ -183,9 +183,9 @@ settings:
 
 overrides:
   micromark-extension-math@3.1.0>katex: 0.19.1
-  minimatch: ~11.0.27
-  glob: ~15.0.15
   domutils: ~4.1.2
+  glob: ~15.0.15
+  minimatch: ~11.0.27
 
 importers:
 
@@ -195,8 +195,8 @@ importers:
         specifier: 4.0.2
         version: 4.0.2
       commander:
-        specifier: ^14.0.3
-        version: 14.0.3
+        specifier: ^15.1.0
+        version: 15.1.0
       source-map-generator:
         specifier: 2.0.7
         version: 2.0.7
@@ -1887,10 +1887,6 @@ packages:
   commander@10.0.1:
     resolution: {integrity: sha512-y4Mg2tXshplEbSGzx7amzPwKKOCGuoSRP/CjEdwwk0FOGlUbq6lKuoyDZTNZkmxHdJtp54hdfY/JUrdL7Xfdug==}
     engines: {node: '>=14'}
-
-  commander@14.0.3:
-    resolution: {integrity: sha512-H+y0Jo/T1RZ9qPP4Eh1pkcQcLRglraJaSLoyOtHxu6AapkjWVCy2Sit1QQ4x3Dng8qDlSsZEet7g5Pq06MvTgw==}
-    engines: {node: '>=20'}
 
   commander@15.1.0:
     resolution: {integrity: sha512-cgnQ88TRrWcC7pVq46RzJVRMktu3W2RcbnoidnfBsl1bmDCBwJS/udcIZpKoCrbAYYaCqsz1yZCVIgbIaU3ddQ==}
@@ -5140,8 +5136,6 @@ snapshots:
   color-name@1.1.4: {}
 
   commander@10.0.1: {}
-
-  commander@14.0.3: {}
 
   commander@15.1.0: {}
 

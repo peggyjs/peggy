@@ -4,14 +4,15 @@ import * as fs from "fs";
 import * as os from "os";
 import * as path from "path";
 import * as peggy from "../../lib/peg.js";
-import { CommanderError, PeggyCLI } from "../../bin/peggy.js";
+import { CommanderError, PeggyCLI } from "../../bin/peggy-cli.mjs";
 import { Transform, TransformCallback, TransformOptions } from "stream";
+import { isER } from "../../bin/utils.mjs";
 import { SourceMapConsumer } from "source-map";
-import { isER } from "../../bin/utils.js";
 import { promisify } from "util";
 import { spawn } from "child_process";
 
-const peggyPath = path.resolve(__dirname, "..", "..", "bin", "peggy.js");
+const testDir = import.meta.dirname;
+const peggyPath = path.resolve(testDir, "..", "..", "bin", "peggy.js");
 const foobarbaz = `\
 foo = '1'
 bar = '2'
@@ -21,9 +22,9 @@ baz = '3'
 const RE_START_RULES
   = /startRuleFunctions = {\s+foo: [a-z$]+,\s+bar: [a-z$]+,\s+baz: [a-z$]+,\s+}/i;
 
-const fixtures = path.resolve(__dirname, "fixtures");
-const packageJson = path.resolve(__dirname, "..", "..", "package.json");
-const grammarFile = path.resolve(__dirname, "..", "..", "examples", "json.pegjs");
+const fixtures = path.resolve(testDir, "fixtures");
+const packageJson = path.resolve(testDir, "..", "..", "package.json");
+const grammarFile = path.resolve(testDir, "..", "..", "examples", "json.pegjs");
 let tmpDir = "";
 
 beforeAll(async () => {
@@ -253,7 +254,7 @@ function forkExec(opts: Options = {}): Promise<string> {
     ...opts,
   };
   return new Promise((resolve, reject) => {
-    let bin = path.join(__dirname, "..", "..", "bin", "peggy.js");
+    let bin = path.join(testDir, "..", "..", "bin", "peggy.js");
     const env = {
       ...process.env,
       ...opts.env,
@@ -269,7 +270,7 @@ function forkExec(opts: Options = {}): Promise<string> {
     }
 
     const c = spawn(bin, args, {
-      cwd: __dirname,
+      cwd: testDir,
       stdio: "pipe",
       env,
     });
@@ -828,7 +829,7 @@ Options:
     expect(() => {
       // Make sure the file isn't there before we start
       fs.statSync(test_output);
-      console.log(`Delete file: "${path.resolve(__dirname, "..", "..", test_output)}"`);
+      console.log(`Delete file: "${path.resolve(testDir, "..", "..", test_output)}"`);
     }).toThrow();
 
     await exec({
@@ -1005,9 +1006,9 @@ Options:
   });
 
   it("handles multiple files", async () => {
-    const input1 = path.join(__dirname, "fixtures", "imports1.peggy");
-    const input2 = path.join(__dirname, "fixtures", "imports2.peggy");
-    const out = path.join(__dirname, "fixtures", "imports1.js");
+    const input1 = path.join(testDir, "fixtures", "imports1.peggy");
+    const input2 = path.join(testDir, "fixtures", "imports2.peggy");
+    const out = path.join(testDir, "fixtures", "imports1.js");
 
     await expect(exec({
       args: [input1, input2],
@@ -1023,8 +1024,8 @@ Options:
   });
 
   it("handles npm: sources", async () => {
-    let input1 = path.join(__dirname, "fixtures", "useFrags", "identifier.peggy");
-    let out = path.join(__dirname, "fixtures", "useFrags", "identifier.js");
+    let input1 = path.join(testDir, "fixtures", "useFrags", "identifier.peggy");
+    let out = path.join(testDir, "fixtures", "useFrags", "identifier.js");
     await expect(exec({
       args: ["--format", "es", input1, "npm:frags/unicode.peggy"],
       exitCode: 0,
@@ -1032,8 +1033,8 @@ Options:
 
     fs.unlinkSync(out);
 
-    input1 = path.join(__dirname, "fixtures", "useFrags", "fs.peggy");
-    out = path.join(__dirname, "fixtures", "useFrags", "fs.js");
+    input1 = path.join(testDir, "fixtures", "useFrags", "fs.peggy");
+    out = path.join(testDir, "fixtures", "useFrags", "fs.js");
     await expect(exec({
       args: ["--format", "es", input1, "npm:frags/path.peggy"],
       exitCode: 0,
@@ -1041,7 +1042,7 @@ Options:
 
     fs.unlinkSync(out);
 
-    out = path.join(__dirname, "..", "..", "path.js");
+    out = path.join(testDir, "..", "..", "path.js");
     await expect(exec({
       args: ["--format", "es", "npm:frags/path.peggy"],
 
@@ -1053,7 +1054,7 @@ Options:
 
   describe("handles source map", () => {
     describe("with default name without --output", () => {
-      const sourceMap = path.resolve(__dirname, "..", "..", "source.map");
+      const sourceMap = path.resolve(testDir, "..", "..", "source.map");
 
       it("generates a source map 1", async () => {
         await checkSourceMap(sourceMap, ["--source-map"]);
@@ -1088,8 +1089,8 @@ Options:
 
     describe("with default name with --output", () => {
       const FILENAME = "output-with-default-map.js";
-      const testOutput = path.resolve(__dirname, FILENAME);
-      const sourceMap = path.resolve(__dirname, `${FILENAME}.map`);
+      const testOutput = path.resolve(testDir, FILENAME);
+      const sourceMap = path.resolve(testDir, `${FILENAME}.map`);
 
       it("generates a source map 2", async () => {
         expect(() => {
@@ -1173,7 +1174,7 @@ Options:
     });
 
     describe("with specified name", () => {
-      const sourceMap = path.resolve(__dirname, "specified-name.map");
+      const sourceMap = path.resolve(testDir, "specified-name.map");
 
       it("generates a source map 3", async () => {
         await exec({
@@ -1370,7 +1371,7 @@ Error: Expected "1" but end of input found.
   });
 
   it("handles tests that require other modules", async () => {
-    const grammar = path.join(__dirname, "fixtures", "req.peggy");
+    const grammar = path.join(testDir, "fixtures", "req.peggy");
     await exec({
       args: ["-t", "1", grammar],
       expected: "[ 'zazzy' ]\n",
@@ -1379,8 +1380,8 @@ Error: Expected "1" but end of input found.
 
   it("handles tests that import other modules", async () => {
     if ((await import("vm")).SourceTextModule) {
-      const grammar = path.join(__dirname, "fixtures", "imp.peggy");
-      const simple = path.join(__dirname, "fixtures", "simple.peggy");
+      const grammar = path.join(testDir, "fixtures", "imp.peggy");
+      const simple = path.join(testDir, "fixtures", "simple.peggy");
       try {
         await exec({
           args: ["--format", "es", "-t", "1", grammar],
@@ -1438,9 +1439,9 @@ error: WARN(check): An expression may not consume any input and may always match
   });
 
   it("handles imports", async () => {
-    const lib = path.join(__dirname, "fixtures", "lib.peggy");
-    const imps = path.join(__dirname, "fixtures", "imports_peggy.peggy");
-    const impjs = path.join(__dirname, "fixtures", "imports_peggy.js");
+    const lib = path.join(testDir, "fixtures", "lib.peggy");
+    const imps = path.join(testDir, "fixtures", "imports_peggy.peggy");
+    const impjs = path.join(testDir, "fixtures", "imports_peggy.js");
 
     await exec({
       args: [lib, "--allowed-start-rules", "*"],
@@ -1513,7 +1514,7 @@ error: WARN(check): An expression may not consume any input and may always match
     });
 
     it("handles grammar errors but keeps going", async () => {
-      const bad = path.join(__dirname, "fixtures", "bad.js");
+      const bad = path.join(testDir, "fixtures", "bad.js");
 
       let count = 0;
       await exec({
@@ -1530,7 +1531,7 @@ error: WARN(check): An expression may not consume any input and may always match
     });
 
     it("watches", async () => {
-      const grammar = path.join(__dirname, "fixtures", "simple.peggy");
+      const grammar = path.join(testDir, "fixtures", "simple.peggy");
       let count = 0;
       await exec({
         args: ["-w", grammar],
@@ -1545,7 +1546,7 @@ error: WARN(check): An expression may not consume any input and may always match
     });
 
     it("watches with tests", async () => {
-      const grammar = path.join(__dirname, "fixtures", "simple.peggy");
+      const grammar = path.join(testDir, "fixtures", "simple.peggy");
       let count = 0;
       await exec({
         args: ["-w", "-t", "1", grammar],
@@ -1559,8 +1560,8 @@ error: WARN(check): An expression may not consume any input and may always match
     });
 
     it("watches with test file", async () => {
-      const grammar = path.join(__dirname, "fixtures", "simple.peggy");
-      const testFile = path.join(__dirname, "fixtures", "simple.txt");
+      const grammar = path.join(testDir, "fixtures", "simple.peggy");
+      const testFile = path.join(testDir, "fixtures", "simple.txt");
       let count = 0;
       await exec({
         args: ["-w", "-T", testFile, grammar],
@@ -1574,7 +1575,7 @@ error: WARN(check): An expression may not consume any input and may always match
     });
 
     it("handles watcher errors", async () => {
-      const grammar = path.join(__dirname, "fixtures", "simple.peggy");
+      const grammar = path.join(testDir, "fixtures", "simple.peggy");
       let count = 0;
       await exec({
         args: ["-w", grammar],
@@ -1588,7 +1589,7 @@ error: WARN(check): An expression may not consume any input and may always match
     });
 
     afterAll(() => {
-      const out = path.join(__dirname, "fixtures", "simple.js");
+      const out = path.join(testDir, "fixtures", "simple.js");
       fs.unlinkSync(out);
     });
   });
@@ -1600,10 +1601,10 @@ error: WARN(check): An expression may not consume any input and may always match
   });
 
   describe(".d.ts", () => {
-    const opts = path.join(__dirname, "fixtures", "options.mjs");
-    const grammar = path.join(__dirname, "fixtures", "simple.peggy");
-    const grammarJS = path.join(__dirname, "fixtures", "simple.js");
-    const grammarDTS = path.join(__dirname, "fixtures", "simple.d.ts");
+    const opts = path.join(testDir, "fixtures", "options.mjs");
+    const grammar = path.join(testDir, "fixtures", "simple.peggy");
+    const grammarJS = path.join(testDir, "fixtures", "simple.js");
+    const grammarDTS = path.join(testDir, "fixtures", "simple.d.ts");
 
     beforeAll(() => {
       fs.unlink(grammarJS, () => {

@@ -3,15 +3,17 @@
 import Watcher from "../../bin/watcher.js";
 import path from "path";
 
+const testFile = import.meta.filename;
+
 describe("watches files", () => {
   it("is safe to close twice", async () => {
-    const w = new Watcher(__filename);
+    const w = new Watcher(testFile);
     await w.close();
     await w.close();
   });
 
   it("handles errors", () => {
-    const w = new Watcher(__filename);
+    const w = new Watcher(testFile);
     const p = new Promise<void>(resolve => {
       w.on("error", () => {
         resolve();
@@ -23,7 +25,7 @@ describe("watches files", () => {
 
   it("debounces", done => {
     let count = 0;
-    const fn = __filename;
+    const fn = testFile;
     const base = path.basename(fn);
     const w = new Watcher(fn);
     w.on("change", () => count++);
@@ -44,7 +46,7 @@ describe("watches files", () => {
 
   it("closes after an error", done => {
     let count = 0;
-    const fn = __filename;
+    const fn = testFile;
     const base = path.basename(fn);
     const w = new Watcher(fn);
     w.on("change", () => count++);
