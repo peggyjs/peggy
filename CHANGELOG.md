@@ -19,6 +19,9 @@ Released: TBD
 
 ### New features
 
+- Expanded automated coverage for parser error formatting, silent parsing,
+  compiler boundary cases, source maps, and CLI file watcher/output errors.
+  [#714](https://github.com/peggyjs/peggy/pull/714)
 - The default tracer now colorizes `rule.enter`, `rule.match`, and
   `rule.fail` events when `process.stdout` is a TTY.  Set `NO_COLOR` to
   turn color off, or `FORCE_COLOR` to turn it on when not on a TTY.

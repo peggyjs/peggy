@@ -12,7 +12,7 @@ test("benchmark tests", async ({ page }) => {
   await expect(page.getByRole("cell", { name: "Total", exact: true })).toBeVisible();
 });
 
-test("can retry after a benchmark input fails to load", async ({ page }) => {
+test("retry benchmarks", async ({ page }) => {
   await page.route("**/benchmark/json/example1.json", route => route.fulfill({
     status: 404,
   }), { times: 1 });
