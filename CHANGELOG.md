@@ -19,6 +19,10 @@ Released: TBD
 
 ### Bug fixes
 
+- A bare `\r` (old Mac OS line ending) now starts a new line in `location()`
+  and error locations, as `\n` and `\r\n` do. Before, only `\n` was counted,
+  so `format()` (which splits on all three) could show the wrong line.
+  [#693](https://github.com/peggyjs/peggy/issues/693)
 - An undefined label used as a repetition boundary is now reported as a
   `GrammarError` instead of being silently treated as a count of `0`. For
   example `start = "a"|n|` (with no `n` label in scope) used to compile to a
