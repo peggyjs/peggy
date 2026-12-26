@@ -10,12 +10,14 @@ allowBuilds:
   esbuild: true
   unrs-resolver: false
 overrides:
-  minimatch: ~11.0.22
-  glob: ~15.0.10
   "micromark-extension-math@3.1.0>katex": 0.19.1
   domutils: ~4.1.2
+  glob: ~15.0.15
+  minimatch: ~11.0.27
 minimumReleaseAgeExclude:
-  - '@isaacs/nonrecursive-glob-match@1.1.10'
-  - glob@15.0.10
-  - minimatch@11.0.22
-  - path-scurry@4.1.5
+  - '@isaacs/nonrecursive-glob-match@1.1.13'
+  - '@peggyjs/from-mem@4.0.2'
+  - glob@15.0.15
+  - minimatch@11.0.27
+  - package-extract@4.0.4
+  - path-scurry@4.1.6
