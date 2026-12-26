@@ -1,16 +1,15 @@
-"use strict";
-
 /**
  * @fileoverview Functions for extended processing of command line options,
  * converting them to the correct types for the Peggy API, etc.
  */
 
-const assert = require("assert");
-const fs = require("fs");
-const path = require("path");
-const { InvalidArgumentError } = require("commander");
-const { isErrno, isER, replaceExt, select } = require("./utils.js");
-const { pathToFileURL } = require("url");
+import * as fs from "node:fs";
+import * as path from "node:path";
+import { isER, isErrno, replaceExt, select } from "./utils.mjs";
+import { InvalidArgumentError } from "commander";
+import assert from "node:assert";
+import { pathToFileURL } from "node:url";
+import process from "node:process";
 
 const MODULE_FORMATS_WITH_DEPS = ["amd", "commonjs", "es", "umd"];
 const MODULE_FORMATS_WITH_GLOBAL = ["globals", "umd"];
@@ -79,7 +78,7 @@ trace
  */
 
 /**
- * @typedef {import('./peggy-cli.js').PeggyCLI} Command
+ * @typedef {import('./peggy-cli.mjs').PeggyCLI} Command
  */
 
 /**
@@ -363,7 +362,7 @@ async function refineOptions(cmd, inputFiles, cliOptions) {
   };
 }
 
-module.exports = {
+export {
   addExtraOptions,
   addExtraOptionsJSON,
   refineOptions,

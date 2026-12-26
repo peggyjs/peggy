@@ -3,13 +3,15 @@ import type { SourceNode } from "source-map-generator";
 import { join } from "path";
 import { readFileSync } from "fs";
 
+const testDir = import.meta.dirname;
+
 // The goals of these tests are:
 // - Check that the current types are valid
 // - The current types work as expected
 // - If we break backward-compatibility on an interface, we'll notice
 
 const src = readFileSync(
-  join(__dirname, "..", "..", "examples", "fizzbuzz.peggy"),
+  join(testDir, "..", "..", "examples", "fizzbuzz.peggy"),
   "utf8"
 );
 

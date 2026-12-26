@@ -3,13 +3,16 @@
 
 const chai = require("chai");
 const pass = require("../../../../lib/compiler/passes/generate-js");
+const Session = require("../../../../lib/compiler/session");
 
 const { expect } = chai;
 /**
- * @typedef {import("../../../../lib/peg")} PEG
+ * @typedef {typeof import("../../../../lib/peg")} PEG
  */
 
 describe("compiler pass |generateJS|", () => {
+  const session = new Session({});
+
   describe("coverage", () => {
   /** @type {PEG.ast.Grammar} */
     const ast = {
@@ -23,39 +26,39 @@ describe("compiler pass |generateJS|", () => {
       },
     };
     const options
-      = /** @type {PEG.SourceBuildOptions<PEG.SourceOutputs>} */({});
+      = /** @type {PEG.ParserBuildOptions} */({});
 
     it("throws unless various grammar fields are set", () => {
       expect(
-        () => pass(ast, options)
+        () => pass(ast, options, session)
       ).to.throw(Error, "generateJS: generate bytecode was not called.");
       ast.literals = [];
       expect(
-        () => pass({ ...ast, literals:[] }, options)
+        () => pass({ ...ast, literals:[] }, options, session)
       ).to.throw(Error, "generateJS: generate bytecode was not called.");
       ast.locations = [];
       expect(
-        () => pass({ ...ast, literals:[] }, options)
+        () => pass({ ...ast, literals:[] }, options, session)
       ).to.throw(Error, "generateJS: generate bytecode was not called.");
       ast.classes = [];
       expect(
-        () => pass({ ...ast, literals:[] }, options)
+        () => pass({ ...ast, literals:[] }, options, session)
       ).to.throw(Error, "generateJS: generate bytecode was not called.");
       ast.expectations = [];
       expect(
-        () => pass({ ...ast, literals:[] }, options)
+        () => pass({ ...ast, literals:[] }, options, session)
       ).to.throw(Error, "generateJS: generate bytecode was not called.");
       ast.functions = [];
       expect(
-        () => pass({ ...ast, literals:[] }, options)
+        () => pass({ ...ast, literals:[] }, options, session)
       ).to.throw(Error, "generateJS: generate bytecode was not called.");
       ast.importedNames = [];
       expect(
-        () => pass(ast, options)
+        () => pass(ast, options, session)
       ).to.throw(Error, "generateJS: options.allowedStartRules was not set.");
       options.allowedStartRules = ["start"];
       expect(
-        () => pass(ast, options)
+        () => pass(ast, options, session)
       ).to.not.throw();
     });
   });

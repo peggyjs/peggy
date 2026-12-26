@@ -111,7 +111,9 @@ In your <code>package.json</code> file, you can do something like:
 <p>When your document is done loading, there will be a global <code>peggy</code> object.</p>
 
 <h2 id="supported-runtimes">Supported Runtimes</h2>
-<p>Browsers and JS runtimes that pass the following
+<p>The Peggy package and CLI require Node.js 22.12.0 or later. Generated
+  parsers have separate runtime requirements. Browsers and JS runtimes that
+  pass the following
   <a href="https://github.com/browserslist/browserslist#readme">Browserslist</a>
   query at the time of release are supported:</p>
   <pre><code><a href="https://browsersl.ist/#q=defaults%2C+maintained+node+versions%2C+not+op_mini+all">defaults, maintained node versions, not op_mini all</a></code></pre>
@@ -1813,7 +1815,7 @@ note: Step 3: call itself without input consumption - left recursion
 
 <p>Plugins suitable for use on the command line can be written either as CJS
   or MJS modules that export a "use" function.  The CLI loads plugins with
-  <code class="language-js">await(plugin_name)</code>, which should
+  <code class="language-js">await import(plugin_name)</code>, which should
   correctly load from node_modules, a local file starting with "/" or "./",
   etc.  For example:</p>
 
@@ -1822,7 +1824,7 @@ exports.use = (config, options) => {
 }</code></pre>
 
 <pre><code class="language-js">// MJS
-export function use(config, options) => {
+export function use(config, options) {
 }</code></pre>
 
 <p><code>use</code> accepts these parameters:</p>
@@ -1953,8 +1955,7 @@ export function use(config, options) => {
 
 <h2 id="compatibility">Compatibility</h2>
 
-<p>Both the parser generator and generated parsers should run well in the
-  following environments:</p>
+<p>Generated parsers should run well in the following environments:</p>
 
 <ul>
   <li>Node.js 14+</li>
