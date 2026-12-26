@@ -1,9 +1,12 @@
 {
     "extends": "../../tsconfig-base.json",
-    "include": ["**/*.ts"],
+    "include": ["**/*.ts", "**/*.mts"],
     "exclude": ["./fixtures/bad.js"],
     "compilerOptions": {
-        "outDir": "../../build/ts-cli"
+        "outDir": "../../build/ts-cli",
+        "module": "NodeNext",
+        "moduleResolution": "NodeNext",
+        "types": ["node", "jest", "mocha"]
     },
     "references": [
       { "path": "../../bin" },

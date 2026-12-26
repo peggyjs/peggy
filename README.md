@@ -46,6 +46,8 @@ Full documentation is available at [peggyjs.org](https://peggyjs.org/documentati
 
 ## Development
 
+Development requires Node.js `>=22.12.0`.
+
 To get started, check out peggy, install the dependencies, and run build:
 
 ```bash
