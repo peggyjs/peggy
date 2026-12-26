@@ -12,8 +12,8 @@
   "author": "Joe Hildebrand <joe-github@cursive.net>",
   "license": "MIT",
   "devDependencies": {
-    "@playwright/test": "1.65.2",
-    "@types/node": "26.6.11"
+    "@playwright/test": "1.66.0",
+    "@types/node": "26.6.12"
   },
   "engines": {
     "node": ">=22"
