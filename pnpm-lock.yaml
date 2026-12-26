@@ -192,8 +192,8 @@ importers:
   .:
     dependencies:
       '@peggyjs/from-mem':
-        specifier: 4.0.1
-        version: 4.0.1
+        specifier: 4.0.2
+        version: 4.0.2
       commander:
         specifier: ^14.0.3
         version: 14.0.3
@@ -991,8 +991,8 @@ packages:
     resolution: {integrity: sha512-xDMK0Irfjw7y6sGCrzExf4ALtqDdPnT2p6e1zTb8kWvnGnaN1q5tY405SWA0gIk0SUqAuuc2/FVm54dhG2dPuA==}
     engines: {node: '>=22'}
 
-  '@peggyjs/from-mem@4.0.1':
-    resolution: {integrity: sha512-fyGhLQ7k4HJCM62JpwEceGsEWN/wRXhmT8GWLYf0mE9R9XXX+mr4/eqQk+q2YoiFGleO4ENMitJQh9lrgSg2HA==}
+  '@peggyjs/from-mem@4.0.2':
+    resolution: {integrity: sha512-s5eA9PrDZkfy266Qzrg2y7IrFQjjbfGTfjo3wa4L8nc9kNa0GrWw3krwXHRU4WlcBIq/dYplOJvn7HqKl2RjDQ==}
     engines: {node: '>=22'}
 
   '@pkgr/core@0.3.6':
@@ -4405,7 +4405,7 @@ snapshots:
       - oxlint
       - supports-color
 
-  '@peggyjs/from-mem@4.0.1':
+  '@peggyjs/from-mem@4.0.2':
     dependencies:
       verkit: 0.5.0
 

@@ -11,13 +11,13 @@ allowBuilds:
   unrs-resolver: false
 overrides:
   "micromark-extension-math@3.1.0>katex": 0.19.1
-  minimatch: ~11.0.27
-  glob: ~15.0.15
   domutils: ~4.1.2
+  glob: ~15.0.15
+  minimatch: ~11.0.27
 minimumReleaseAgeExclude:
-  - '@peggyjs/from-mem@4.0.1'
+  - '@isaacs/nonrecursive-glob-match@1.1.13'
+  - '@peggyjs/from-mem@4.0.2'
   - glob@15.0.15
+  - minimatch@11.0.27
   - package-extract@4.0.4
   - path-scurry@4.1.6
-  - '@isaacs/nonrecursive-glob-match@1.1.13'
-  - minimatch@11.0.27

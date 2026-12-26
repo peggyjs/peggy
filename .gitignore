@@ -12,3 +12,4 @@ docs/vendor/peggy/
 examples/*.js
 node_modules/
 yarn.lock
+AGENTS.md
