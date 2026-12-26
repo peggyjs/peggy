@@ -2,6 +2,7 @@
 "use strict";
 
 const chai = require("chai");
+const peg = require("../../../../lib/peg");
 const pass = require("../../../../lib/compiler/passes/generate-js");
 
 const { expect } = chai;
@@ -58,5 +59,16 @@ describe("compiler pass |generateJS|", () => {
         () => pass(ast, options)
       ).to.not.throw();
     });
+  });
+
+  it("re-indents actions with one-line template literals", () => {
+    const source = peg.generate([
+      "start = 'a' {",
+      "  const x = `x`;",
+      "  return x;",
+      "}",
+    ].join("\n"), { output: "source" });
+
+    expect(source).to.include("{\n    const x = `x`;\n    return x;\n  }");
   });
 });

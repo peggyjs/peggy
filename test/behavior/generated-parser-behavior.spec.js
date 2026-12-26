@@ -2633,6 +2633,29 @@ describe("generated parser behavior", () => {
           expect(parser).to.parse("a", 42);
         });
 
+        it("keeps the indentation inside a multi-line template literal", () => {
+          const parser = peg.generate([
+            "start = 'a' {",
+            "  return `x",
+            "  y",
+            "z`;",
+            "}",
+          ].join("\n"), options);
+
+          expect(parser).to.parse("a", "x\n  y\nz");
+        });
+
+        it("keeps the indentation after a line continuation in a string", () => {
+          const parser = peg.generate([
+            "start = 'a' {",
+            "  return 'x\\",
+            "  y';",
+            "}",
+          ].join("\n"), options);
+
+          expect(parser).to.parse("a", "x  y");
+        });
+
         describe("label variables", () => {
           describe("in the expression", () => {
             it("can access variable defined by labeled expression", () => {
