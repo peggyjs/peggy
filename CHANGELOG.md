@@ -19,6 +19,10 @@ Released: TBD
 
 ### Bug fixes
 
+- A bare `\r` (old Mac OS line ending) now starts a new line in `location()`
+  and error locations, as `\n` and `\r\n` do. Before, only `\n` was counted,
+  so `format()` (which splits on all three) could show the wrong line.
+  [#693](https://github.com/peggyjs/peggy/issues/693)
 - An undefined label used as a repetition boundary is now reported as a
   `GrammarError` instead of being silently treated as a count of `0`. For
   example `start = "a"|n|` (with no `n` label in scope) used to compile to a
@@ -62,6 +66,11 @@ Released: TBD
 - The CLI now uses the `-S/--start-rule` rule when testing with `-t` or `-T`,
   even if `--allowed-start-rules` lists another rule first or is `*`.
   `peggy --allowed-start-rules foo,bar -S bar -t 2` used to start from `foo`.
+- Code blocks with a backtick or an escaped newline are no longer re-indented
+  in the generated parser. In a multi-line string the new indentation became
+  part of the string, so an action could return a different string than the
+  one written in the grammar.
+  [#700](https://github.com/peggyjs/peggy/issues/700)
 - Code in a repetition delimiter now gets the right value for the labels defined
   before the repetition when a boundary is a code block.  With
   `start = sep:. "a"|{ return 2; }, d:. &{ return d === sep; }|`, `sep` used to

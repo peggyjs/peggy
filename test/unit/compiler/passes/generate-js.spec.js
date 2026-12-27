@@ -2,6 +2,7 @@
 "use strict";
 
 const chai = require("chai");
+const peg = require("../../../../lib/peg");
 const pass = require("../../../../lib/compiler/passes/generate-js");
 
 const { expect } = chai;
@@ -57,6 +58,25 @@ describe("compiler pass |generateJS|", () => {
       expect(
         () => pass(ast, options)
       ).to.not.throw();
+    });
+  });
+
+  describe("indentation of actions", () => {
+    function action(...lines) {
+      return peg.generate(
+        ["start = 'a' {", ...lines, "}"].join("\n"),
+        { output: "source" }
+      );
+    }
+
+    it("re-indents code without a backtick or an escaped newline", () => {
+      expect(action("  const x = 1;", "  return x;"))
+        .to.include("{\n    const x = 1;\n    return x;\n  }");
+    });
+
+    it("leaves code alone if two comments have a backtick", () => {
+      const lines = ["  // Don`t", "  const x = 1; // Can`t", "  return x;"];
+      expect(action(...lines)).to.include(`{\n${lines.join("\n")}\n`);
     });
   });
 });

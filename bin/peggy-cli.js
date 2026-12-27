@@ -479,7 +479,7 @@ declare function ParseFunction<Options extends ParseOptions<StartRuleNames>>(
       // Create a module that exports the parser, then load it from the
       // correct directory, so that any modules that the parser requires will
       // be loaded from the correct place.
-      const fromMem = require("@peggyjs/from-mem");
+      const fromMem = (await import("@peggyjs/from-mem")).default;
 
       assert(this.progOptions.outputJS);
 
