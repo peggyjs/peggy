@@ -2656,6 +2656,20 @@ describe("generated parser behavior", () => {
           expect(parser).to.parse("a", "x  y");
         });
 
+        it("ignores braces inside strings, templates and comments", () => {
+          const dollar = "$";
+          const parser = peg.generate([
+            "{{ const close = '}'; }}",
+            "start = 'a' {",
+            "  // } in a line comment",
+            "  /* } in a block comment */",
+            `  return [close, "}'", '}', \`}${dollar}{1}\`, \`x${dollar}{'}'}y\`];`,
+            "}",
+          ].join("\n"), options);
+
+          expect(parser).to.parse("a", ["}", "}'", "}", "}1", "x}y"]);
+        });
+
         describe("label variables", () => {
           describe("in the expression", () => {
             it("can access variable defined by labeled expression", () => {

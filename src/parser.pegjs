@@ -654,7 +654,25 @@ BareCodeBlock
   = code:Code { return [code, location()]; }
 
 Code
-  = $((![{}] SourceCharacter)+ / "{" Code "}")*
+  = $((
+      Comment
+      / CodeString
+      / CodeTemplate
+      / ![{}] SourceCharacter
+    )+ / "{" Code "}")*
+
+CodeString
+  = '"' ("\\" (LineTerminatorSequence / SourceCharacter)
+      / !('"' / LineTerminator) SourceCharacter)* '"'
+  / "'" ("\\" (LineTerminatorSequence / SourceCharacter)
+      / !("'" / LineTerminator) SourceCharacter)* "'"
+
+CodeTemplate
+  = "`" (
+      "\\" SourceCharacter
+      / "${" Code "}"
+      / !("`" / "${") SourceCharacter
+    )* "`"
 
 Integer
   = digits:$DecimalDigit+ { return parseInt(digits, 10); }
