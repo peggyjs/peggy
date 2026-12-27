@@ -65,6 +65,9 @@ describe("compiler pass |generateJS|", () => {
   });
 
   describe("indentation of actions", () => {
+    /**
+     * @param {string[]} lines
+     */
     function action(...lines) {
       return peg.generate(
         ["start = 'a' {", ...lines, "}"].join("\n"),
