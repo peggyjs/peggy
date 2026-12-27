@@ -165,7 +165,9 @@ function peg$parse(input, options) {
   options = options !== undefined ? options : {};
 
   const peg$FAILED = {};
-  const peg$source = options.grammarSource;
+  const peg$source = options.source !== undefined
+    ? options.source
+    : options.grammarSource;
 
   const peg$startRuleFunctions = {
     a: peg$parsea,

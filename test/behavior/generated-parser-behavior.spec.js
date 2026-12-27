@@ -3281,6 +3281,53 @@ describe("generated parser behavior", () => {
             },
           }, { grammarSource: source });
         });
+
+        it("reports location source correctly with source option", () => {
+          const source = { source: "object" };
+          const parser = peg.generate(
+            "start = 'a' { return { location: location(), range: range() }; }",
+            options
+          );
+
+          expect(parser).to.parse("a", {
+            location: {
+              source,
+              start: { offset: 0, line: 1, column: 1 },
+              end: { offset: 1, line: 1, column: 2 },
+            },
+            range: {
+              source,
+              start: 0,
+              end: 1,
+            },
+          }, { source });
+          expect(parser).to.failToParse("b", {
+            location: {
+              source,
+              start: { offset: 0, line: 1, column: 1 },
+              end: { offset: 1, line: 1, column: 2 },
+            },
+          }, { source });
+        });
+
+        it("prefers source option over grammarSource", () => {
+          const source = { source: "new" };
+          const legacy = { source: "legacy" };
+          const parser = peg.generate(
+            "start = 'a' { return location().source; }",
+            options
+          );
+
+          expect(parser).to.parse("a", legacy, { grammarSource: legacy });
+          expect(parser).to.parse("a", source, { source, grammarSource: legacy });
+          expect(parser).to.failToParse("b", {
+            location: {
+              source,
+              start: { offset: 0, line: 1, column: 1 },
+              end: { offset: 1, line: 1, column: 2 },
+            },
+          }, { source, grammarSource: legacy });
+        });
       });
     });
 

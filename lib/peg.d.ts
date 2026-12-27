@@ -570,6 +570,11 @@ export namespace parser {
      * the parser. For example, this can be path to the parsed file or even the
      * File object.
      */
+    source?: any;
+    /**
+     * @deprecated Use `source` instead. If both are supplied, `source` takes
+     * precedence.
+     */
     grammarSource?: any;
     /**
      * List of words that won't be allowed as label names. Using such word will
@@ -1055,7 +1060,7 @@ export interface Location {
 
 /** The `start` and `end` position's of an object within the source. */
 export interface LocationRange {
-  /** Any object that was supplied to the `parse()` call as the `grammarSource` option. */
+  /** Any object that was supplied to the `parse()` call as the `source` option. */
   source: any;
   /** Position at the beginning of the expression. */
   start: Location;
@@ -1069,6 +1074,11 @@ export interface ParserOptions {
    * Object that will be attached to the each `LocationRange` object created by
    * the parser. For example, this can be path to the parsed file or even the
    * File object.
+   */
+  source?: any;
+  /**
+   * @deprecated Use `source` instead. If both are supplied, `source` takes
+   * precedence.
    */
   grammarSource?: any;
   startRule?: string;
