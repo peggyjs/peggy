@@ -71,6 +71,11 @@ Released: TBD
   part of the string, so an action could return a different string than the
   one written in the grammar.
   [#700](https://github.com/peggyjs/peggy/issues/700)
+- Code in a repetition delimiter now gets the right value for the labels defined
+  before the repetition when a boundary is a code block.  With
+  `start = sep:. "a"|{ return 2; }, d:. &{ return d === sep; }|`, `sep` used to
+  hold the result of the boundary code inside the delimiter, so `~a~a` failed to
+  parse.
 
 5.1.1
 -----
