@@ -3088,6 +3088,21 @@ describe("generated parser behavior", () => {
           });
         });
 
+        it("builds message correctly for unicode property escapes in classes", () => {
+          [
+            "[\\p{L}]u",
+            "[^\\p{Lu}\\P{ASCII}]u",
+            "[_\\-\\p{Script=Greek}]u",
+            "[\\\\p{L}]", // Escaped backslash, not a property escape
+          ].forEach(cls => {
+            const parser = peg.generate(`start = ${cls}`, options);
+
+            expect(parser).to.failToParse("", {
+              message: `Expected ${cls} but end of input found.`,
+            });
+          });
+        });
+
         it("builds message correctly with one alternative", () => {
           const parser = peg.generate("start = 'a'", options);
 

@@ -78,7 +78,7 @@ class peg$SyntaxError extends SyntaxError {
     }
 
     function classEscape(s) {
-      return escape(s, /[\\\]^-]/g);
+      return escape(s, /\\(?!p\{)|[\]^-]/gi);
     }
 
     const DESCRIBE_EXPECTATION_FNS = {
