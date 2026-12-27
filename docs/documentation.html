@@ -464,6 +464,10 @@ echo "foo = '1' { return 42 }" | npx peggy --output parser.js --source-map --tes
     <a href="#error-format"><code>format()</code></a>, the formatter
     stringifies the object. If you pass an object, we recommend you add
     a <code>toString()</code> method to the object to improve error messages.
+    <br><br>
+    When passing options to a generated parser's <code>parse()</code> method,
+    use <a href="#source"><code>source</code></a> instead.
+    <code>grammarSource</code> remains supported as a deprecated alias.
   </dd>
 
   <dt><code>info</code></dt>
@@ -576,8 +580,11 @@ export default {
   <code>location</code>, <code>expected</code>, <code>found</code>,
   <code>message</code>, and <code>diagnostic</code> properties with more details about the error. The error
   will have a <a href="#error-format"><code>format(SourceText[])</code></a> function, to which you pass an array
-  of objects that look like <code>{ source: grammarSource, text: string }</code>; this
-  will return a nicely-formatted error suitable for human consumption.</p>
+  of objects that look like <code>{ source, text: string }</code>, where
+  <code>source</code> identifies the input (typically the value passed as the
+  parser's <a href="#source"><code>source</code></a> option) and
+  <code>text</code> is the input string; this will return a nicely-formatted
+  error suitable for human consumption.</p>
 
 <pre><code class="language-javascript">parser.parse("abba"); // returns ["a", "b", "b", "a"]
 
@@ -588,6 +595,26 @@ object to the <code>parse</code> method. The following options are
 supported:</p>
 
 <dl>
+  <dt id="source"><code>source</code></dt>
+  <dd>
+    A string or object representing the "origin" of the input string being
+    parsed. The <code>location()</code> and <code>range()</code> APIs return
+    the supplied <code>source</code> in the <code>source</code> key, and
+    <code>SyntaxError</code> locations include it as well. As an example, if
+    you pass in <code>source</code> as "main.js", then errors with locations
+    include <code>{ source: 'main.js', ... }</code>.
+    <br><br>
+    The older <code>grammarSource</code> option is still supported as a
+    deprecated alias when <code>source</code> is not provided. If both are
+    supplied, <code>source</code> takes precedence.
+    <br><br>
+    If you pass an object, the location API returns the entire object in the
+    <code>source</code> key. If you format an error containing a location with
+    <a href="#error-format"><code>format()</code></a>, the formatter
+    stringifies the object. If you pass an object, we recommend you add
+    a <code>toString()</code> method to the object to improve error messages.
+  </dd>
+
   <dt><code>startRule</code></dt>
   <dd>Name of the rule to start parsing from.</dd>
 
@@ -1677,15 +1704,15 @@ _
 <p id="error-format">By default, stringifying these errors produces an error
   string without location information. These errors also have a
   <a href="#error-format"><code>format()</code></a> method that produces an error string with location
-  information. If you provide an array of mappings from the
-  <a href="#grammar-source"><code>grammarSource</code></a> to the input string
-  being processed, then the formatted error string includes ASCII arrows and
-  underlines highlighting the error(s) in the source.</p>
+  information. If you provide an array of mappings from source identifiers
+  (such as the value of the <a href="#source"><code>source</code></a> parser
+  option) to the input strings being processed, then the formatted error string
+  includes ASCII arrows and underlines highlighting the error(s) in the source.</p>
 
 <pre><code class="language-javascript">let source = ...;
 try {
   peggy.generate( , { grammarSource: 'recursion.pegjs', ... }); // throws SyntaxError or GrammarError
-  parser.parse(input, { grammarSource: 'input.js', ... }); // throws SyntaxError
+  parser.parse(input, { source: 'input.js', ... }); // throws SyntaxError
 } catch (e) {
   if (typeof e.format === "function") {
     console.log(e.format([
@@ -1740,17 +1767,20 @@ note: Step 3: call itself without input consumption - left recursion
   which returns you the following object:</p>
 
 <pre><code class="language-javascript">{
-  source: options.grammarSource,
+  source: options.source,
   start: { offset: 23, line: 5, column: 6 },
   end: { offset: 25, line: 5, column: 8 }
 }
 </code></pre>
 
-<p><code>source</code> is the a string or object that was supplied in the
-  <a href="#grammar-source"><code>grammarSource</code></a> parser option.</p>
+<p><code>source</code> is the string or object that was supplied in the
+  <a href="#source"><code>source</code></a> parser option. The older
+  <code>grammarSource</code> option is accepted as a deprecated alias when
+  <code>source</code> is not set; if both are supplied, <code>source</code>
+  takes precedence.</p>
 
 <p>For certain special cases, you can use an instance of the
-  <code>GrammarLocation</code> class as the <code>grammarSource</code>.
+  <code>GrammarLocation</code> class as the <code>source</code>.
   <code>GrammarLocation</code> allows you to specify the offset of the grammar
   source in another file, such as when that grammar is embedded in a larger
   document.</p>
@@ -1768,7 +1798,7 @@ note: Step 3: call itself without input consumption - left recursion
 <p>For the per-parse initializer, the location is the start of the input, i.e.</p>
 
 <pre><code class="language-javascript">{
-  source: options.grammarSource,
+  source: options.source,
   start: { offset: 0, line: 1, column: 1 },
   end: { offset: 0, line: 1, column: 1 }
 }
@@ -1785,7 +1815,7 @@ note: Step 3: call itself without input consumption - left recursion
   start offset, and a function <code>range()</code> that returns the object:</p>
 
 <pre><code class="language-javascript">{
-  source: options.grammarSource,
+  source: options.source,
   start: 23,
   end: 25
 }</code></pre>

@@ -12,6 +12,11 @@ Released: TBD
 
 ### New features
 
+- Generated parsers now accept a `source` option to identify the input being
+  parsed in `location()`, `range()`, and error locations. The older
+  `grammarSource` option is still supported as a deprecated alias, but `source`
+  takes precedence when both are supplied.
+  [#515](https://github.com/peggyjs/peggy/issues/515)
 - The default tracer now colorizes `rule.enter`, `rule.match`, and
   `rule.fail` events when `process.stdout` is a TTY.  Set `NO_COLOR` to
   turn color off, or `FORCE_COLOR` to turn it on when not on a TTY.

@@ -121,6 +121,22 @@ describe("peg.d.ts", () => {
     expectExact<peggy.ast.Grammar>()(p3)();
   });
 
+  it("takes a source option in parse options", () => {
+    const parser = peggy.generate(src);
+    expectExact<any>()(parser.parse("1\n", { source: "input.txt" }))();
+    expectExact<any>()(parser.parse("1\n", {
+      // eslint-disable-next-line @typescript-eslint/no-deprecated
+      grammarSource: "input.txt",
+    }))();
+
+    const ast = peggy.parser.parse(src, {
+      source: "grammar.peggy",
+      reservedWords: peggy.RESERVED_WORDS.slice(),
+    });
+    expectExact<peggy.ast.Grammar>()(ast)();
+    expect(ast.location.source).toBe("grammar.peggy");
+  });
+
   it("generates a source map", () => {
     const p1 = peggy.generate(src, { output: "source" });
     expectExact<string>()(p1)();
@@ -558,6 +574,7 @@ describe("peg.d.ts", () => {
 
   it("compiles", () => {
     const ast = peggy.parser.parse("start = 'foo'", {
+      // eslint-disable-next-line @typescript-eslint/no-deprecated
       grammarSource: "it compiles",
       reservedWords: peggy.RESERVED_WORDS.slice(),
     });

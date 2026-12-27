@@ -33,7 +33,7 @@ export type GrammarSource = string | GrammarSourceObject;
 export interface LocationRange {
   /**
    * A string or object that was supplied to the `parse()` call as the
-   * `grammarSource` option.
+   * `source` option.
    */
   readonly source: GrammarSource;
   /** Position at the beginning of the expression. */
@@ -108,7 +108,7 @@ export type Expectation =
  */
 export interface SourceText {
   /**
-   * Identifier of an input that was used as a grammarSource in parse().
+   * Identifier of an input that was used as a source in parse().
    */
   readonly source: GrammarSource;
   /** Source text of the input. */
@@ -175,6 +175,11 @@ export interface ParseOptions<T extends StartRuleNames = "Grammar"> {
    * String or object that will be attached to the each `LocationRange` object
    * created by the parser. For example, this can be path to the parsed file
    * or even the File object.
+   */
+  readonly source?: GrammarSource;
+  /**
+   * @deprecated Use `source` instead. If both are supplied, `source` takes
+   * precedence.
    */
   readonly grammarSource?: GrammarSource;
   readonly startRule?: T;
