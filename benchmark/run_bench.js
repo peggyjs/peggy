@@ -181,4 +181,4 @@ Runner.run(benchmarks, runCount, options, {
     writeResult("Total", inputSize, parseTime);
     writeTableFooter();
   },
-});
+}).catch(error => abort(error.message));
