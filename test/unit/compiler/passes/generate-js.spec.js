@@ -61,14 +61,22 @@ describe("compiler pass |generateJS|", () => {
     });
   });
 
-  it("re-indents actions with one-line template literals", () => {
-    const source = peg.generate([
-      "start = 'a' {",
-      "  const x = `x`;",
-      "  return x;",
-      "}",
-    ].join("\n"), { output: "source" });
+  describe("indentation of actions", () => {
+    function action(...lines) {
+      return peg.generate(
+        ["start = 'a' {", ...lines, "}"].join("\n"),
+        { output: "source" }
+      );
+    }
 
-    expect(source).to.include("{\n    const x = `x`;\n    return x;\n  }");
+    it("re-indents code without a backtick or an escaped newline", () => {
+      expect(action("  const x = 1;", "  return x;"))
+        .to.include("{\n    const x = 1;\n    return x;\n  }");
+    });
+
+    it("leaves code alone if two comments have a backtick", () => {
+      const lines = ["  // Don`t", "  const x = 1; // Can`t", "  return x;"];
+      expect(action(...lines)).to.include(`{\n${lines.join("\n")}\n`);
+    });
   });
 });

@@ -66,10 +66,10 @@ Released: TBD
 - The CLI now uses the `-S/--start-rule` rule when testing with `-t` or `-T`,
   even if `--allowed-start-rules` lists another rule first or is `*`.
   `peggy --allowed-start-rules foo,bar -S bar -t 2` used to start from `foo`.
-- Code blocks with a multi-line template literal, or a string with a line
-  continuation, are no longer re-indented in the generated parser. The new
-  indentation became part of the string, so an action could return a
-  different string than the one written in the grammar.
+- Code blocks with a backtick or an escaped newline are no longer re-indented
+  in the generated parser. In a multi-line string the new indentation became
+  part of the string, so an action could return a different string than the
+  one written in the grammar.
   [#700](https://github.com/peggyjs/peggy/issues/700)
 
 5.1.1
