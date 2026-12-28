@@ -19,6 +19,8 @@ Released: TBD
 
 ### Bug fixes
 
+- The `inline` and `hidden:` modes of `-m/--source-map` are now kept with
+  `--multi-output`, and `hidden:` is no longer forgotten on `--watch` rebuilds.
 - A bare `\r` (old Mac OS line ending) now starts a new line in `location()`
   and error locations, as `\n` and `\r\n` do. Before, only `\n` was counted,
   so `format()` (which splits on all three) could show the wrong line.
