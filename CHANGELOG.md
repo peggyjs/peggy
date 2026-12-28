@@ -79,7 +79,7 @@ Released: TBD
 - Unicode property escapes in character classes are no longer printed with a
   doubled backslash in error messages.  `[\p{L}]u` used to be reported as
   `Expected [\\p{L}]u but "1" found.`
-  [#ISSUE](https://github.com/peggyjs/peggy/issues/ISSUE)
+  [#704](https://github.com/peggyjs/peggy/issues/704)
 
 5.1.1
 -----
