@@ -93,6 +93,26 @@ note: Subinfo
   |      ^^^^^`);
         });
 
+        it("pads the gutter for offset line numbers", () => {
+          const gl = new GrammarLocation("foo.peggy", {
+            offset: 100,
+            line: 100,
+            column: 1,
+          });
+          const loc = {
+            source: gl,
+            start: { offset: 0, line: 1, column: 1 },
+            end: { offset: 4, line: 1, column: 5 },
+          };
+          const err = new GrammarError("message", loc);
+          expect(err.format([{ source: gl, text: source.text }])).to.equal(`\
+error: message
+ --> foo.peggy:100:1
+    |
+100 | some error
+    | ^^^^`);
+        });
+
         it("without source", () => {
           expect(e.format([])).to.equal(`\
 error: message
