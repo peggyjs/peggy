@@ -3103,6 +3103,22 @@ describe("generated parser behavior", () => {
           });
         });
 
+        it("builds message correctly for other escapes in classes", () => {
+          [
+            ["[\\u0041\\u{42}\\x43]", "[ABC]"],
+            ["[\\u0041-\\u005A]u", "[A-Z]u"],
+            ["[\\u{1F600}]u", "[\u{1F600}]u"],
+            ["[\\u200B\\n\\0]", "[\\u{200B}\\n\\0]"],
+            ["[\\u005Cp{L}]u", "[\\\\p{L}]u"], // Backslash, not a property escape
+          ].forEach(([cls, printed]) => {
+            const parser = peg.generate(`start = ${cls}`, options);
+
+            expect(parser).to.failToParse("", {
+              message: `Expected ${printed} but end of input found.`,
+            });
+          });
+        });
+
         it("builds message correctly with one alternative", () => {
           const parser = peg.generate("start = 'a'", options);
 
