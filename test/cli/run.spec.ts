@@ -1737,6 +1737,45 @@ error: WARN(check): An expression may not consume any input and may always match
       expect(ast2.type).toBe("grammar");
     });
 
+    it("embeds the source maps with --source-map inline", async () => {
+      await exec({
+        args: ["--multi-output", multiOutDir, "-m", "inline", grammar1, grammar2],
+      });
+      for (const name of ["multi1.js", "multi2.js"]) {
+        const code = fs.readFileSync(path.join(multiOutDir, name), "utf8");
+        expect(code).toMatch(/# sourceMappingURL=data:application\/json/);
+      }
+      expect(fs.readdirSync(multiOutDir).sort()).toEqual(["multi1.js", "multi2.js"]);
+    });
+
+    it("omits the mapping URL with --source-map hidden:", async () => {
+      await exec({
+        args: ["--multi-output", multiOutDir, "-m", "hidden:x.map", grammar1, grammar2],
+      });
+      for (const name of ["multi1.js", "multi2.js"]) {
+        const code = fs.readFileSync(path.join(multiOutDir, name), "utf8");
+        expect(code).not.toMatch(/# sourceMappingURL=/);
+        expect(fs.existsSync(path.join(multiOutDir, `${name}.map`))).toBe(true);
+      }
+    });
+
+    it("keeps hidden: when the same CLI runs again, as with --watch", async () => {
+      const output = path.join(multiOutDir, "again.js");
+      const cli = new PeggyCLI().exitOverride();
+      await cli.parseAsync([
+        process.execPath,
+        "peggy",
+        "-o",
+        output,
+        "-m",
+        `hidden:${output}.map`,
+        grammar1,
+      ]);
+      await cli.run();
+      await cli.run();
+      expect(fs.readFileSync(output, "utf8")).not.toMatch(/# sourceMappingURL=/);
+    });
+
     it("errors when combined with --output", async () => {
       await exec({
         args: ["--multi-output", multiOutDir, "--output", "foo.js", grammar1],

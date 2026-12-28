@@ -321,18 +321,17 @@ class PeggyCLI extends Command {
       return source.toString();
     }
 
-    let hidden = false;
     assert(typeof this.progOptions.sourceMap === "string");
-    if (this.progOptions.sourceMap.startsWith("hidden:")) {
-      hidden = true;
-      this.progOptions.sourceMap
-        = this.progOptions.sourceMap.slice(7);
-    }
-    const inline = this.progOptions.sourceMap === "inline";
+    // Don't change the option itself: it is read again on each watch rebuild.
+    const hidden = this.progOptions.sourceMap.startsWith("hidden:");
+    const mapFile = hidden
+      ? this.progOptions.sourceMap.slice(7)
+      : this.progOptions.sourceMap;
+    const inline = mapFile === "inline";
     assert(this.progOptions.outputJS);
     const mapDir = inline
       ? path.dirname(this.progOptions.outputJS)
-      : path.dirname(this.progOptions.sourceMap);
+      : path.dirname(mapFile);
 
     const file = path.relative(mapDir, this.progOptions.outputJS);
     const sourceMap = source.toStringWithSourceMap({ file });
@@ -356,10 +355,10 @@ class PeggyCLI extends Command {
 `;
     }
 
-    this.verbose("CLI writing sourceMap '%s'", this.progOptions.sourceMap);
-    await mkFileDir(this.progOptions.sourceMap);
+    this.verbose("CLI writing sourceMap '%s'", mapFile);
+    await mkFileDir(mapFile);
     await fs.promises.writeFile(
-      this.progOptions.sourceMap,
+      mapFile,
       JSON.stringify(json),
       "utf8"
     );
@@ -368,7 +367,7 @@ class PeggyCLI extends Command {
     }
     // Opposite direction from mapDir
     return sourceMap.code + `\
-//\x23 sourceMappingURL=${path.relative(path.dirname(this.progOptions.outputJS), this.progOptions.sourceMap)}
+//\x23 sourceMappingURL=${path.relative(path.dirname(this.progOptions.outputJS), mapFile)}
 `;
   }
 
@@ -572,6 +571,7 @@ return util.inspect(results, {
 
       // Multi-output mode: compile each grammar separately
       if (this.progOptions.outputDir) {
+        const sourceMapMode = this.progOptions.sourceMap;
         for (const singleSource of sources) {
           const baseName = path.basename(
             singleSource.source,
@@ -585,8 +585,12 @@ return util.inspect(results, {
           if (this.progOptions.dts) {
             this.progOptions.dtsFile = replaceExt(outFile, ".d.ts");
           }
-          if (this.progOptions.sourceMap !== undefined) {
-            this.progOptions.sourceMap = outFile + ".map";
+          if (typeof sourceMapMode === "string") {
+            // Each output gets its own map, keeping "inline" and "hidden:".
+            if (sourceMapMode !== "inline") {
+              const prefix = sourceMapMode.startsWith("hidden:") ? "hidden:" : "";
+              this.progOptions.sourceMap = `${prefix}${outFile}.map`;
+            }
           }
 
           this.parserOptions.grammarSource = singleSource.source;
