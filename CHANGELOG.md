@@ -19,6 +19,9 @@ Released: TBD
 
 ### Bug fixes
 
+- With `cache: true`, a syntax error now lists the same expectations as without
+  the cache. Before, a rule which first failed inside `!`, `&` or a named rule
+  lost its expectations when it was tried again at the same position.
 - A bare `\r` (old Mac OS line ending) now starts a new line in `location()`
   and error locations, as `\n` and `\r\n` do. Before, only `\n` was counted,
   so `format()` (which splits on all three) could show the wrong line.

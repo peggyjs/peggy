@@ -3063,6 +3063,20 @@ describe("generated parser behavior", () => {
             ],
           });
         });
+
+        it("reports expectations of a rule which first failed silently", () => {
+          const literal = { type: "literal", text: "x", ignoreCase: false };
+          const predicate = peg.generate("start = !r r; r = 'x'", options);
+          const named = peg.generate(
+            "start = n / r '!'; n 'thing' = r '?'; r = 'x'",
+            options
+          );
+
+          expect(predicate).to.failToParse("q", { expected: [literal] });
+          expect(named).to.failToParse("q", {
+            expected: [{ type: "other", description: "thing" }, literal],
+          });
+        });
       });
 
       describe("found string reporting", () => {
