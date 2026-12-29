@@ -12,6 +12,18 @@ describe("watches files", () => {
     await w.close();
   });
 
+  it("ignores directory change targets", async () => {
+    const w = new Watcher(path.dirname(testFile));
+    let changed = false;
+    w.on("change", () => { changed = true; });
+    await new Promise<void>(
+      resolve => { setTimeout(resolve, Watcher.interval * 0.25); }
+    );
+    await w.close();
+
+    expect(changed).toBe(false);
+  });
+
   it("handles errors", () => {
     const w = new Watcher(testFile);
     const p = new Promise<void>(resolve => {

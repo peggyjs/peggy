@@ -80,6 +80,41 @@ describe("utility class Stack", () => {
     expect(stack.result()).to.equal("v0");
   });
 
+  it("maps a label without an active source map stack", () => {
+    const stack = new Stack("rule", "v", "let", []);
+    stack.labels[0] = {
+      label: "value",
+      location: {
+        source: "grammar.pegjs",
+        start: { offset: 0, line: 1, column: 1 },
+        end: { offset: 1, line: 1, column: 2 },
+      },
+    };
+
+    expect(stack.push("'a'").toString()).to.equal("v0 = 'a';\n");
+  });
+
+  it("adjusts the outer source map around a nested label", () => {
+    const stack = new Stack("rule", "v", "let", []);
+    const outerLocation = {
+      source: "grammar.pegjs",
+      start: { offset: 0, line: 1, column: 1 },
+      end: { offset: 5, line: 1, column: 6 },
+    };
+    stack.sourceMapPush([], outerLocation);
+    stack.labels[0] = {
+      label: "value",
+      location: {
+        source: "grammar.pegjs",
+        start: { offset: 1, line: 1, column: 2 },
+        end: { offset: 2, line: 1, column: 3 },
+      },
+    };
+
+    expect(stack.push("'a'").toString()).to.equal("v0 = 'a';\n");
+    expect(stack.sourceMapStack).to.have.length(1);
+  });
+
   it("`defines` returns a define expression for all used variables", () => {
     const stack = new Stack("rule", "v", "let", []);
 

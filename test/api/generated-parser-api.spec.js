@@ -6,6 +6,16 @@ const { spy } = require("../utils.js");
 const expect = chai.expect;
 
 describe("generated parser API", () => {
+  it("emits ES module imports and tracer exports", () => {
+    const source = peg.generate(
+      'import { value } from "./value.js"\nstart = value',
+      { output: "source", format: "es", trace: true }
+    );
+
+    expect(source).to.include('import * as peg$import0 from "./value.js";');
+    expect(source).to.include("peg$DefaultTracer as DefaultTracer");
+  });
+
   describe("parse", () => {
     it("parses input", () => {
       const parser = peg.generate("start = 'a'");

@@ -1349,6 +1349,14 @@ Error: Expected "1" but end of input found.
     });
   });
 
+  it("rejects a failed write when ending a non-stdout stream", async () => {
+    const error = new Error("Output write failed");
+    const output = new MockStream({ errorsToThrow: [error] });
+    const cli = new PeggyCLI();
+
+    await expect(cli.writeOutput(output, "parser source")).rejects.toBe(error);
+  });
+
   it("handles stdout errors", async () => {
     const stderr = new MockStream({ name: "stderr", encoding: "utf8" });
     const stdout = new MockStream({
@@ -1622,6 +1630,22 @@ error: WARN(check): An expression may not consume any input and may always match
       });
       const dts = await fs.promises.readFile(grammarDTS, "utf8");
       expect(dts).toMatch(/: any;\n$/);
+    });
+
+    it("rejects when closing a declaration file fails", async () => {
+      const close = fs.WriteStream.prototype.close;
+      fs.WriteStream.prototype.close = function(callback): void {
+        close.call(this, () => callback?.(new Error("close failed")));
+      };
+
+      try {
+        const cli = new PeggyCLI();
+        cli.progOptions.dtsFile = path.join(tmpDir, "close-error.d.ts");
+        await expect(cli.writeDTS(peggy.parser.parse("start = 'a'")))
+          .rejects.toThrow("close failed");
+      } finally {
+        fs.WriteStream.prototype.close = close;
+      }
     });
 
     it("uses returnTypes", async () => {
