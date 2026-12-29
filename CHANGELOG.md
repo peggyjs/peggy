@@ -75,6 +75,11 @@ Released: TBD
   path to the checkout contains regular expression characters, such as the dot
   in `C:\dev\.work\peggy`. This made the "handles plugins" test fail.
   [#686](https://github.com/peggyjs/peggy/issues/686)
+- Code in a repetition delimiter now gets the right value for the labels defined
+  before the repetition when a boundary is a code block.  With
+  `start = sep:. "a"|{ return 2; }, d:. &{ return d === sep; }|`, `sep` used to
+  hold the result of the boundary code inside the delimiter, so `~a~a` failed to
+  parse.
 
 5.1.1
 -----
