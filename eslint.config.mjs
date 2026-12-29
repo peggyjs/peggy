@@ -27,6 +27,10 @@ export default [
   ...mocha,
   ...ts,
   {
+    files: ["**/tsconfig.*.json"],
+    language: "json/jsonc",
+  },
+  {
     ...modern,
     // All of these can use modern JS and node constructs
     files: ["bin/*.js", "tools/**", "web-test/**", "*.mjs", "*.mts"],

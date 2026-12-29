@@ -1,0 +1,14 @@
+{
+  "extends": "../tsconfig-base.json",
+  "include": ["**/*.ts", "**/*.js", "**/*.mjs"],
+  "compilerOptions": {
+    "checkJs": true,
+    "target": "ES2024",
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "types": ["node"]
+  },
+  "references": [
+    { "path": "../lib" }
+  ]
+}

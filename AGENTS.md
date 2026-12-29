@@ -25,6 +25,8 @@ The package manifest currently identifies the project as `peggy` version `5.1.1`
 - Package manager: pnpm (`pnpm@12.30.1` in `package.json`).
 - The root package scripts use npm-compatible commands.
 - Jest is configured by `jest.config.js`; it discovers `.spec.js`, `.spec.ts`, `.spec.mts`, and `.test-d.ts` files under `test/`. TypeScript tests are transformed with `ts-jest` in ESM mode.
+- All `.js` test scripts under `test/` except the CLI tests in `test/cli/` must also run in the browser. Do not rely on Node.js built-in modules, Node-only packages, or unguarded Node.js globals.
+- Rolldown automatically discovers `test/**/*.spec.js` outside `test/cli/` and `node_modules/` when building the browser test bundle.
 - TypeScript project references are configured in the root `tsconfig.json`.
 - The CLI's in-memory module loader dependency is `@peggyjs/from-mem` 4.0.2.
 
@@ -37,11 +39,10 @@ The executable `bin/peggy.js` is a CommonJS launcher that dynamically imports th
 - `npm run test:all` — run both test suites.
 - `npm run lint` — run ESLint after code changes and before handing work back.
 - `npm run parser` — regenerate the parser from the source grammar.
-- `npm run ts` — use tsup to generate browser and documentation bundles (and browser declarations).
-- `npm run typecheck` — check all referenced TypeScript projects; temporary compiler outputs are removed after a successful check.
+- `npm run ts` — check all referenced TypeScript projects, bundle the compiled library and documentation scripts with Rolldown, and copy the public declaration file.
 - `npm run examples` — regenerate the documentation examples parser.
 - `npm run docs` — build the documentation site.
-- `npm run build` — clean, build with tsup, typecheck, lint, and run the project's audit script (tests and benchmarks).
+- `npm run build` — clean, typecheck and bundle, lint, and run the project's audit script (tests and benchmarks).
 - `npm run clean` — remove build and selected generated artifacts.
 
 Keep `CHANGELOG.md` up to date with notable user-facing changes. A commit that
@@ -56,7 +57,7 @@ When moving or renaming tracked files, use `git mv` so the operation is recorded
 
 Whenever `.gitignore` is changed, sort its entries.
 
-The `make` script runs parser generation, TypeScript output generation, examples, docs, headers, and deployment of the browser bundle. Inspect generated changes after running generation commands before committing them.
+The `make` script generates the parser, bundles, and examples, adds headers, copies the browser bundle into `docs/vendor/peggy`, then builds the docs. Inspect generated changes after running generation commands before committing them.
 
 ## Project entry points
 
@@ -74,7 +75,7 @@ The package requires Node.js `>=22.12.0`. When `nve` is installed, run the test 
 
 Replace the version with the Node.js version you want to check. To run Jest serially under that version, append `-- --runInBand`, as in `nve 22 npm test -- --runInBand`. In environments with tight file-descriptor limits, use `--runInBand` if watcher tests fail with `EMFILE`.
 
-Run `npm run typecheck` from the repository root to check all TypeScript projects. It uses project build mode so references resolve after a clean, then removes its TypeScript outputs from `build/ts*`, leaving tsup's outputs alone.
+Run `npm run ts` from the repository root to check all TypeScript projects. It runs `tsc --build` once. Rolldown uses the ES2015 output in `build/ts/lib` for the browser bundle. The script removes temporary compiler outputs after a successful build.
 
 ## Contribution context
 

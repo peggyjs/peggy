@@ -3,8 +3,10 @@
   "include": [],
   "references": [
     { "path":"./benchmark/tsconfig.json" },
+    { "path":"./bin/tsconfig.json" },
     { "path":"./lib/tsconfig.json" },
     { "path":"./test/tsconfig.json" },
+    { "path":"./tools/tsconfig.json" },
     { "path":"./web-test/tsconfig.json" }
   ]
 }
