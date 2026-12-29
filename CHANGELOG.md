@@ -63,9 +63,11 @@ Released: TBD
   compile with `"@" cannot be used with an action block`, although
   parentheses start a new pluck context and the same rule with a label,
   `start = "a" x:(@"b" "c") { return text(); }`, was accepted.
+  [#687](https://github.com/peggyjs/peggy/pull/687)
 - The CLI now uses the `-S/--start-rule` rule when testing with `-t` or `-T`,
   even if `--allowed-start-rules` lists another rule first or is `*`.
   `peggy --allowed-start-rules foo,bar -S bar -t 2` used to start from `foo`.
+  [#690](https://github.com/peggyjs/peggy/pull/690)
 - Code blocks with a backtick or an escaped newline are no longer re-indented
   in the generated parser. In a multi-line string the new indentation became
   part of the string, so an action could return a different string than the
@@ -80,6 +82,12 @@ Released: TBD
   `start = sep:. "a"|{ return 2; }, d:. &{ return d === sep; }|`, `sep` used to
   hold the result of the boundary code inside the delimiter, so `~a~a` failed to
   parse.
+  [#696](https://github.com/peggyjs/peggy/pull/696)
+- Workflows were updated.  node.js.yml now only runs MacOS on node 26, since
+  the MacOS runners on Github Actions have been quite unavailable recently.
+  The publish.yml script was simplified to rely on the
+  `github.event.release.prerelease` flag, and now does staged publishes.
+  [#710](https://github.com/peggyjs/peggy/pull/710)
 
 5.1.1
 -----
