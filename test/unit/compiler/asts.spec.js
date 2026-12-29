@@ -11,7 +11,7 @@ describe("compiler AST utilities", () => {
     const ast = parser.parse("start = ''|2..3, 'a'|");
     const repeated = ast.rules[0].expression;
 
-    expect(asts.alwaysConsumesOnSuccess(ast, repeated)).to.equal(true);
+    expect(asts.alwaysConsumesOnSuccess(ast)(repeated)).to.equal(true);
   });
 
   it("combines array initializers", () => {

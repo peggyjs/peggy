@@ -115,7 +115,12 @@ describe("compiler pass |reportInfiniteRepetition|", () => {
       expect(pass).to.reportError('start = a*\na = b\nb = ""');
     });
 
-    it("leaves missing rules and left recursion to their respective checks", () => {
+    it("uses the first definition of a duplicate rule", () => {
+      expect(pass).to.not.reportError('start = a*\na = "x"\na = ""');
+      expect(pass).to.reportError('start = a*\na = ""\na = "x"');
+    });
+
+    it("handles missing rules and left recursion without overflowing the stack", () => {
       expect(pass).to.reportError("start = missing*");
       expect(pass).to.reportError("start = a*\na = b\nb = a");
     });
