@@ -23,6 +23,8 @@ Released: TBD
 
 ### Bug fixes
 
+- `GrammarError.format()` now keeps the line number column aligned when a
+  `GrammarLocation` moves the error to a line with more digits.
 - A bare `\r` (old Mac OS line ending) now starts a new line in `location()`
   and error locations, as `\n` and `\r\n` do. Before, only `\n` was counted,
   so `format()` (which splits on all three) could show the wrong line.
