@@ -2,7 +2,9 @@
     "extends": "../../tsconfig-base.json",
     "include": ["**/*.ts"],
     "compilerOptions": {
-        "outDir": "../../build/ts-cli"
+        "outDir": "../../build/ts-cli",
+        "module": "ESNext",
+        "moduleResolution": "Bundler"
     },
     "references": [
       { "path": "../../bin" },
