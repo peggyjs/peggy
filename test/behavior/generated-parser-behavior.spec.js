@@ -3119,6 +3119,43 @@ describe("generated parser behavior", () => {
           });
         });
 
+        it("builds message correctly for runs of backslashes in classes", () => {
+          // An odd run ends in an escape, an even run is only backslashes.
+          [
+            [String.raw`[\p{L}]`, String.raw`[\p{L}]u`],
+            [String.raw`[\\p{L}]`, String.raw`[\\p{L}]`],
+            [String.raw`[\\\p{L}]`, String.raw`[\\\p{L}]u`],
+            [String.raw`[\\\\p{L}]`, String.raw`[\\\\p{L}]`],
+            [String.raw`[\\\\\P{L}]`, String.raw`[\\\\\P{L}]u`],
+            [String.raw`[!-\\\p{L}]`, String.raw`[!-\\\p{L}]u`],
+            [String.raw`[\\u{41}]`, String.raw`[\\u{41}]`],
+            [String.raw`[\\\u{41}]`, String.raw`[\\A]`],
+            [String.raw`[\\\\u{41}]`, String.raw`[\\\\u{41}]`],
+            [String.raw`[\\n]`, String.raw`[\\n]`],
+            [String.raw`[\\\n]`, String.raw`[\\\n]`],
+            [String.raw`[\\\\n]`, String.raw`[\\\\n]`],
+            [String.raw`[\\\]]`, String.raw`[\\\]]`],
+            [String.raw`[\\\\]`, String.raw`[\\\\]`],
+            [String.raw`[\\\a]`, String.raw`[\\a]`],
+          ].forEach(([cls, printed]) => {
+            const printedU = printed.endsWith("u") ? printed : `${printed}u`;
+
+            // The printed class is itself valid, and prints as itself.
+            [
+              [cls, printed],
+              [printed, printed],
+              [`${cls}u`, printedU],
+              [printedU, printedU],
+            ].forEach(([source, expected]) => {
+              const parser = peg.generate(`start = ${source}`, options);
+
+              expect(parser).to.failToParse("", {
+                message: `Expected ${expected} but end of input found.`,
+              });
+            });
+          });
+        });
+
         it("builds message correctly with one alternative", () => {
           const parser = peg.generate("start = 'a'", options);
 
