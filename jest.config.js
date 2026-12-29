@@ -6,7 +6,7 @@ module.exports = {
   // These are globs relative to the root, so they work in any checkout path.
   // In coveragePathIgnorePatterns, Jest treats the path as part of a regex.
   "collectCoverageFrom": [
-    "bin/**/*.js",
+    "bin/**/*.{js,mjs}",
     "lib/**/*.js",
   ],
   "roots": [

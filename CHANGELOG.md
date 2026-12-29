@@ -13,9 +13,15 @@ Released: TBD
 - The CLI now uses Commander 15 and runs as an ES module. Peggy's minimum
   supported Node.js version is now 22.12.0. The CommonJS executable remains
   available as a launcher for the ESM CLI. [#699](https://github.com/peggyjs/peggy/pull/699)
+- Peggy's browser bundle now targets ES2015 instead of ES5. Switching from
+  `tsup` to `tsc` and Rolldown reduced the size of `peggy.min.js` by about 39%.
+  [#712](https://github.com/peggyjs/peggy/pull/712)
 
 ### New features
 
+- Expanded automated coverage for parser error formatting, silent parsing,
+  compiler boundary cases, source maps, and CLI file watcher/output errors.
+  [#714](https://github.com/peggyjs/peggy/pull/714)
 - The default tracer now colorizes `rule.enter`, `rule.match`, and
   `rule.fail` events when `process.stdout` is a TTY.  Set `NO_COLOR` to
   turn color off, or `FORCE_COLOR` to turn it on when not on a TTY.
@@ -23,6 +29,10 @@ Released: TBD
 
 ### Bug fixes
 
+- The browser TypeScript declaration now exposes the `peggy` global,
+  matching the browser bundle. The main package declaration retains
+  the `PEG` namespace for backward compatibility.
+  [#712](https://github.com/peggyjs/peggy/pull/712)
 - A bare `\r` (old Mac OS line ending) now starts a new line in `location()`
   and error locations, as `\n` and `\r\n` do. Before, only `\n` was counted,
   so `format()` (which splits on all three) could show the wrong line.

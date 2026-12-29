@@ -5,12 +5,24 @@ const chai = require("chai");
 const helpers = require("./helpers");
 const pass = require("../../../../lib/compiler/passes/generate-bytecode");
 const inferenceMatchResult = require("../../../../lib/compiler/passes/inference-match-result");
+const op = require("../../../../lib/compiler/opcodes");
+const parser = require("../../../../lib/parser");
 
 chai.use(helpers);
 
 const expect = chai.expect;
 
 describe("compiler pass |generateBytecode|", () => {
+  it("reports an unknown repeated boundary type", () => {
+    const ast = parser.parse("start = 'a'|1..2|");
+    const repeated = ast.rules[0].expression;
+    repeated.min.type = "unknown";
+
+    expect(() => pass(ast, {})).to.throw(
+      'Unknown boundary type "unknown" for the "repeated" node'
+    );
+  });
+
   function bytecodeDetails(bytecode) {
     return {
       rules: [{ bytecode }],
@@ -2434,6 +2446,43 @@ describe("compiler pass |generateBytecode|", () => {
           {},
         ],
       });
+    });
+  });
+
+  describe("when a plugin supplies match results", () => {
+    it("accepts guaranteed matches without emitting tests or expectations", () => {
+      const ast = parser.parse([
+        "literal = 'a'",
+        "folded = 'BC'i",
+        "letter = [a-z]",
+        "character = .",
+      ].join("\n"));
+      for (const rule of ast.rules) {
+        rule.expression.match = inferenceMatchResult.ALWAYS_MATCH;
+      }
+      pass(ast, {});
+
+      expect(ast.rules.map(rule => rule.bytecode)).to.eql([
+        [op.ACCEPT_STRING, 0],
+        [op.ACCEPT_N, 2],
+        [op.ACCEPT_N, 1],
+        [op.ACCEPT_N, 1],
+      ]);
+      expect(ast.literals).to.eql(["a"]);
+      expect(ast.classes).to.eql([]);
+      expect(ast.expectations).to.eql([]);
+    });
+
+    it("retains only the expectation for an impossible literal", () => {
+      const ast = parser.parse("start = 'Ab'i");
+      ast.rules[0].expression.match = inferenceMatchResult.NEVER_MATCH;
+      pass(ast, {});
+
+      expect(ast.rules[0].bytecode).to.eql([op.FAIL, 0]);
+      expect(ast.literals).to.eql([]);
+      expect(ast.expectations).to.eql([
+        { type: "literal", value: "Ab", ignoreCase: true },
+      ]);
     });
   });
 

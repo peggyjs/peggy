@@ -19,9 +19,6 @@ jobs:
           cache: pnpm
       - run: pnpm i -r
       - run: npm run build
-      - name: Create Docs
-        if: ${{ !github.event.release.prerelease }}
-        run: npm run docs
       - name: Deploy Docs
         if: ${{ !github.event.release.prerelease }}
         uses: peaceiris/actions-gh-pages@v4

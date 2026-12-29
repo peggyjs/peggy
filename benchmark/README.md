@@ -28,23 +28,15 @@ All commands in the following steps need to be executed in Peggy root directory
 Running in the Browser
 ----------------------
 
-All commands in the following steps need to be executed in Peggy root directory
-(one level up from this one).
+From the repository root, build the browser bundles and start the docs server.
 
-  1. Make sure you have Node.js installed.
+```console
+pnpm install
+npm run make
+npm start
+```
 
-  2. Install all Peggy dependencies, including development ones:
-
-     ```console
-     $ npm install
-     ```
-
-  3. Serve the benchmark suite using a web server:
-
-     ```console
-     $ benchmark/server
-     ```
-
-  4. Point your browser to the [benchmark suite](http://localhost:8000/).
-
-  5. Click the **Run** button and wait for results.
+Open the [benchmark suite](http://localhost:8083/development/benchmark.html)
+and click **Run**. The docs build copies `examples/`, `benchmark/css/`,
+and `benchmark/json/` into the site, so local runs and GitHub Pages use
+the files from the same checkout as the parser generator.

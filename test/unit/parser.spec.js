@@ -3,7 +3,6 @@
 const chai = require("chai");
 const parser = require("../../lib/parser");
 const { RESERVED_WORDS } = require("../../lib/peg.js");
-
 const expect = chai.expect;
 
 describe("Peggy grammar parser", () => {
@@ -242,7 +241,13 @@ describe("Peggy grammar parser", () => {
     const Assertion = chai.Assertion;
 
     Assertion.addMethod("parseAs", function(expected) {
-      const result = parser.parse(utils.flag(this, "object"));
+      const input = utils.flag(this, "object");
+      const result = parser.parse(input);
+      const silentResult = parser.parse(input, {
+        peg$library: true,
+        peg$silentFails: 1,
+      });
+      expect(silentResult.peg$success).to.equal(true);
 
       stripLocation(result);
 
@@ -257,14 +262,25 @@ describe("Peggy grammar parser", () => {
     });
 
     Assertion.addMethod("failToParse", function(props) {
+      const input = utils.flag(this, "object");
       let passed = false;
       let result = undefined;
 
       try {
-        result = parser.parse(utils.flag(this, "object"));
+        result = parser.parse(input);
         passed = true;
       } catch (e) {
         result = e;
+      }
+
+      try {
+        const silentResult = parser.parse(input, {
+          peg$library: true,
+          peg$silentFails: 1,
+        });
+        expect(silentResult.peg$success).to.equal(false);
+      } catch (e) {
+        expect(e).to.be.instanceof(parser.SyntaxError);
       }
 
       if (passed) {
@@ -1542,10 +1558,134 @@ c = @'ijkl'
     }
   });
 
+  it("splits semicolonless imports from source without recording failures", () => {
+    const imports = [
+      "import def from './default.js'",
+      "import { named } from './named.js'",
+      "import './side-effects.js'",
+    ].join("\n");
+    const body = "\nconst value = def(named);";
+    const result = parser.parse(imports + body, {
+      startRule: "ImportsAndSource",
+      peg$library: true,
+      peg$silentFails: 1,
+    });
+
+    expect(result.peg$success).to.equal(true);
+    expect(result.peg$result.map(part => part.code)).to.eql([imports, body]);
+    expect(result.peg$maxFailExpected).to.eql([]);
+  });
+
   it("builds a message when there are no expectations", () => {
     const { SyntaxError } = parser;
     expect(SyntaxError.buildMessage([], "a")).to.eql("Unexpected \"a\".");
     expect(SyntaxError.buildMessage([], null)).to.eql("Unexpected end of input.");
+  });
+
+  it("describes any and multiple expectations", () => {
+    const { SyntaxError } = parser;
+    expect(SyntaxError.buildMessage([{ type: "any" }], "a"))
+      .to.eql('Expected any character but "a" found.');
+    expect(SyntaxError.buildMessage([
+      { type: "literal", text: "a" },
+      { type: "other", description: "digit" },
+    ], "x")).to.eql('Expected "a" or digit but "x" found.');
+  });
+
+  it("falls back when RegExp Unicode properties are unavailable", () => {
+    const unicode = Object.getOwnPropertyDescriptor(RegExp.prototype, "unicode");
+    try {
+      delete RegExp.prototype.unicode;
+      // Without Unicode property escapes the combining accent stays literal.
+      expect(parser.SyntaxError.buildMessage([
+        { type: "literal", text: "a\u0301" },
+      ], "x")).to.equal('Expected "a\u0301" but "x" found.');
+    } finally {
+      if (unicode) {
+        // eslint-disable-next-line no-extend-native -- Restore the original getter.
+        Object.defineProperty(RegExp.prototype, "unicode", unicode);
+      }
+    }
+  });
+
+  it("formats syntax errors with and without source locations", () => {
+    const { SyntaxError } = parser;
+    expect(new SyntaxError("message", [], null, undefined).format([]))
+      .to.equal("Error: message");
+
+    const source = {
+      offset(pos) {
+        return { ...pos, line: pos.line + 10 };
+      },
+    };
+    const location = {
+      source,
+      start: { offset: 1, line: 1, column: 2 },
+      end: { offset: 1, line: 1, column: 2 },
+    };
+    const formatted = new SyntaxError("message", [], null, location).format([
+      { source, text: "abc" },
+    ]);
+    expect(formatted).to.include(" --> [object Object]:11:2");
+    expect(formatted).to.include("  |  ^");
+
+    const multiline = new SyntaxError("message", [], null, {
+      source: "grammar.pegjs",
+      start: { offset: 1, line: 1, column: 2 },
+      end: { offset: 5, line: 2, column: 2 },
+    }).format([{ source: "grammar.pegjs", text: "abc\nxyz" }]);
+    expect(multiline).to.include("1 | abc\n  |  ^^");
+  });
+
+  it("formats class expectations", () => {
+    expect(parser.SyntaxError.buildMessage([
+      { type: "class", parts: ["a", ["b", "d"]], inverted: false, unicode: false },
+    ], "x")).to.equal('Expected [ab-d] but "x" found.');
+    expect(parser.SyntaxError.buildMessage([
+      { type: "class", parts: ["a"], inverted: true, unicode: true },
+    ], "x")).to.equal('Expected [^a]u but "x" found.');
+  });
+
+  it("parses with silent failure tracking disabled", () => {
+    const ast = parser.parse([
+      'import { value as imported } from "./value.js";',
+      "{{ const top = true; }}",
+      "{ const local = true; }",
+      "start = label:(('a'i / [b-d])+) .? { return label; }",
+    ].join("\n"), { peg$silentFails: 1 });
+    expect(ast.rules[0].name).to.equal("start");
+  });
+
+  it("suppresses expectations for failures in library mode", () => {
+    for (const source of [
+      "",
+      "import",
+      "import * from 'mod'",
+      "import { value",
+      "import { value }",
+      "import { value } from",
+      "{{",
+      "{",
+      "start =",
+      "start = 'unterminated",
+      "start = [a-",
+      "start = /",
+    ]) {
+      const result = parser.parse(source, {
+        peg$library: true,
+        peg$silentFails: 1,
+      });
+      expect(result.peg$success).to.equal(false);
+      expect(result.peg$maxFailExpected).to.eql([]);
+    }
+  });
+
+  it("uses an explicitly supplied maximum failure position", () => {
+    const result = parser.parse("start = 'a'", {
+      peg$library: true,
+      peg$maxFailPos: 10000,
+    });
+    expect(result.peg$maxFailPos).to.equal(10000);
   });
 
   it("handles peg$library", () => {

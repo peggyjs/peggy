@@ -20,6 +20,10 @@ describe("compiler pass |inferenceMatchResult|", () => {
     expect(pass).to.changeAST("start = 'a'i",    { rules: [{ match:  0 }] });
   });
 
+  it("treats an unknown rule reference as sometimes matching", () => {
+    expect(pass).to.changeAST("start = missing", { rules: [{ match: 0 }] });
+  });
+
   it("calculate |match| property for |class| correctly", () => {
     expect(pass).to.changeAST("start = []",      { rules: [{ match: -1 }] });
     expect(pass).to.changeAST("start = []i",     { rules: [{ match: -1 }] });

@@ -2,14 +2,6 @@ name: Deploy to GitHub Pages
 
 on:
   workflow_dispatch:
-    inputs:
-      branch:
-        type: choice
-        description: Which branch to deploy to peggyjs.org
-        required: true
-        options:
-          - main
-          - stable
 
 jobs:
   deploy:
@@ -17,7 +9,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          ref: ${{ github.event.inputs.branch }}
+          ref: main
       - name: Enable pnpm
         uses: pnpm/action-setup@v6
       - name: Use Node.js 26.x
@@ -26,11 +18,9 @@ jobs:
           node-version: 26.x
           cache: pnpm
       - name: Install dependencies
-        working-directory: docs
-        run: "pnpm install"
-      - name: Build
-        working-directory: docs
-        run: "npm run build"
+        run: pnpm install -r
+      - name: Build and test
+        run: npm run build
       - name: Deploy
         uses: peaceiris/actions-gh-pages@v4
         with:
