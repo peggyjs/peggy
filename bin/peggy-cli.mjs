@@ -378,7 +378,11 @@ class PeggyCLI extends Command {
           }
         });
       } else {
-        outputStream.end(source, resolve);
+        outputStream.end(source, /** @param {any} [err] */ err => {
+          if (!err) {
+            resolve();
+          }
+        });
       }
     });
   }
