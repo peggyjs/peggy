@@ -87,6 +87,7 @@ Released: TBD
   the MacOS runners on Github Actions have been quite unavailable recently.
   The publish.yml script was simplified to rely on the
   `github.event.release.prerelease` flag, and now does staged publishes.
+  [#710](https://github.com/peggyjs/peggy/pull/710)
 
 5.1.1
 -----
