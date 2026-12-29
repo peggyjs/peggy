@@ -2438,6 +2438,26 @@ describe("generated parser behavior", () => {
           expect(parser).to.failToParse("a~a~a~");
           expect(parser).to.failToParse("a~a~a~a");
         });
+
+        it("correctly pass external references to labels to delimiter when boundaries are functions", () => {
+          const boundaries = [
+            "{ return 2; }..",
+            "..{ return 3; }",
+            "{ return 2; }..{ return 3; }",
+            "{ return 2; }",
+          ];
+
+          boundaries.forEach(boundary => {
+            const parser = peg.generate(
+              "start = sep:. items:'a'|" + boundary + ", d:. &{ return d === sep; }| { return items; }",
+              options
+            );
+
+            expect(parser).to.parse("~a~a", ["a", "a"]);
+            expect(parser).to.parse("-a-a", ["a", "a"]);
+            expect(parser).to.failToParse("~a-a");
+          });
+        });
       });
     });
 
@@ -2631,6 +2651,29 @@ describe("generated parser behavior", () => {
           const parser = peg.generate("start = 'a' { return 42; }", options);
 
           expect(parser).to.parse("a", 42);
+        });
+
+        it("keeps the indentation inside a multi-line template literal", () => {
+          const parser = peg.generate([
+            "start = 'a' {",
+            "  return `x",
+            "  y",
+            "z`;",
+            "}",
+          ].join("\n"), options);
+
+          expect(parser).to.parse("a", "x\n  y\nz");
+        });
+
+        it("keeps the indentation after a line continuation in a string", () => {
+          const parser = peg.generate([
+            "start = 'a' {",
+            "  return 'x\\",
+            "  y';",
+            "}",
+          ].join("\n"), options);
+
+          expect(parser).to.parse("a", "x  y");
         });
 
         describe("label variables", () => {
@@ -3421,6 +3464,60 @@ Error: Expected "import", "{", code block, comment, end of line, identifier, or 
 Error: Expected "import", "{", code block, comment, end of line, identifier, or whitespace but "=" found.
  at stdin:1:1`);
       }
+    });
+
+    it("counts a bare CR as a line break", () => {
+      // "\n", "\r\n" and a bare "\r" (old Mac OS) each end one line.
+      function formatError(grammar, text) {
+        const parser = peg.generate(grammar);
+        const source = { source: "input", text };
+        let er = null;
+        try {
+          parser.parse(text, { grammarSource: "input" });
+        } catch (e) {
+          er = e;
+        }
+        expect(er).to.be.an.instanceof(parser.SyntaxError);
+        return [er.location.start, er.format([source])];
+      }
+
+      let [start, text] = formatError('start = "a\\r" "b\\r" "x"', "a\rb\rc");
+      expect(start).to.eql({ offset: 4, line: 3, column: 1 });
+      expect(text).to.equal(`\
+Error: Expected "x" but "c" found.
+ --> input:3:1
+  |
+3 | c
+  | ^`);
+
+      [start, text] = formatError('start = "a\\r\\n" "b\\r" "x"', "a\r\nb\rc");
+      expect(start).to.eql({ offset: 5, line: 3, column: 1 });
+      expect(text).to.equal(`\
+Error: Expected "x" but "c" found.
+ --> input:3:1
+  |
+3 | c
+  | ^`);
+
+      [start] = formatError('start = "a\\r" "x"', "a\r");
+      expect(start).to.eql({ offset: 2, line: 2, column: 1 });
+    });
+
+    it("reports grammar errors on the right line after a bare CR", () => {
+      const source = { source: "stdin", text: 'start = "a"\rfoo = bar' };
+      let er = null;
+      try {
+        peg.generate(source.text, { grammarSource: source.source });
+      } catch (e) {
+        er = e;
+      }
+      expect(er).to.be.an.instanceof(peg.GrammarError);
+      expect(er.format([source])).to.equal(`\
+error: Rule "bar" is not defined
+ --> stdin:2:7
+  |
+2 | foo = bar
+  |       ^^^`);
     });
 
     it("detects infinite loops before other errors", () => {

@@ -4,6 +4,7 @@
   "references": [
     { "path":"./benchmark/tsconfig.json" },
     { "path":"./lib/tsconfig.json" },
-    { "path":"./test/tsconfig.json" }
+    { "path":"./test/tsconfig.json" },
+    { "path":"./web-test/tsconfig.json" }
   ]
 }

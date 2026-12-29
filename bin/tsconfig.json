@@ -3,11 +3,14 @@
   "include": [
     "**/*.ts",
     "**/*.js",
+    "**/*.mjs",
     "../lib/grammar-error.js",
     "../lib/grammar-location.js"
   ],
   "compilerOptions": {
     "checkJs": true,
-    "target": "ES2021"
+    "target": "ES2024",
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext"
   }
 }
