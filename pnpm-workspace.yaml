@@ -16,6 +16,7 @@ overrides:
   minimatch: ~11.0.27
 minimumReleaseAgeExclude:
   - '@isaacs/nonrecursive-glob-match@1.1.13'
+  - '@peggyjs/eslint-config@6.0.21'
   - '@peggyjs/from-mem@4.0.2'
   - glob@15.0.15
   - minimatch@11.0.27

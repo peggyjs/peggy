@@ -6,8 +6,8 @@ import * as path from "path";
 import * as peggy from "../../lib/peg.js";
 import { CommanderError, PeggyCLI } from "../../bin/peggy-cli.mjs";
 import { Transform, TransformCallback, TransformOptions } from "stream";
-import { isER } from "../../bin/utils.mjs";
 import { SourceMapConsumer } from "source-map";
+import { isER } from "../../bin/utils.mjs";
 import { promisify } from "util";
 import { spawn } from "child_process";
 

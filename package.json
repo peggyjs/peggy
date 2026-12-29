@@ -57,8 +57,8 @@
   },
   "devDependencies": {
     "@cto.af/ncurc": "^0.0.3",
-    "@peggyjs/eslint-config": "^6.0.19",
-    "@swc/core": "^1.16.31",
+    "@peggyjs/eslint-config": "^6.0.21",
+    "@swc/core": "^1.16.32",
     "@types/chai": "^4.3.20",
     "@types/jest": "^30.0.0",
     "@types/mocha": "^10.0.10",
@@ -74,12 +74,12 @@
     "glob": "^15.0.15",
     "jest": "^30.5.2",
     "package-extract": "^4.0.4",
-    "rimraf": "^6.1.5",
+    "rimraf": "^6.1.6",
     "source-map": "^0.8.0",
     "ts-jest": "^29.4.15",
     "tsup": "^9.0.0",
     "typescript": "npm:@typescript/typescript6@^6.0.2",
-    "typescript-eslint": "^8.76.0",
+    "typescript-eslint": "^8.77.0",
     "url": "^0.11.4"
   },
   "dependencies": {
