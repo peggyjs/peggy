@@ -3,9 +3,11 @@
 module.exports = {
   "collectCoverage": true,
   "coverageReporters": ["lcov", "text"],
-  "coveragePathIgnorePatterns": [
-    "<rootDir>/node_modules/",
-    "<rootDir>/test",
+  // These are globs relative to the root, so they work in any checkout path.
+  // In coveragePathIgnorePatterns, Jest treats the path as part of a regex.
+  "collectCoverageFrom": [
+    "bin/**/*.js",
+    "lib/**/*.js",
   ],
   "roots": [
     "<rootDir>/test",
