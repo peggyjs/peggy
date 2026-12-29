@@ -23,6 +23,7 @@ export default defineConfig([
   {
     input: "build/ts/lib/peg.js",
     platform: "browser",
+    transform: { target: "es2015" },
     checks: { eval: false },
     output: {
       file: "browser/peggy.min.js",
