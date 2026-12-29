@@ -71,6 +71,10 @@ Released: TBD
   part of the string, so an action could return a different string than the
   one written in the grammar.
   [#700](https://github.com/peggyjs/peggy/issues/700)
+- (chore) Peggy's own test setup now keeps test files out of coverage when the
+  path to the checkout contains regular expression characters, such as the dot
+  in `C:\dev\.work\peggy`. This made the "handles plugins" test fail.
+  [#686](https://github.com/peggyjs/peggy/issues/686)
 - Code in a repetition delimiter now gets the right value for the labels defined
   before the repetition when a boundary is a code block.  With
   `start = sep:. "a"|{ return 2; }, d:. &{ return d === sep; }|`, `sep` used to
