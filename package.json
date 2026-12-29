@@ -5,6 +5,7 @@
   "files": [
     "AUTHORS",
     "bin/*.js",
+    "bin/*.mjs",
     "bin/*.d.ts",
     "lib",
     "browser"
@@ -32,11 +33,12 @@
     "peggy": "bin/peggy.js"
   },
   "scripts": {
-    "clean": "rimraf -g build browser bin/*.map docs/vendor/peggy docs/js/*.min.js test/cli/output-with-default-map.js test/cli/output-with-default-map.js.map",
+    "clean": "rimraf -g build browser bin/*.map docs/vendor/peggy docs/js/*.min.js web-test/playwright-report web-test/test-results test/cli/output-with-default-map.js test/cli/output-with-default-map.js.map",
     "parser": "node bin/peggy.js -c src/opts.mjs",
     "examples": "node bin/peggy.js -c docs/js/options.js docs/js/examples.peggy",
     "set_version": "package-extract -o lib/version.js -dcs && package-extract -u -o docs/index.html -r '(?<=https:\\/\\/unpkg.com\\/peggy@)(?<version>\\d+\\.\\d+\\.\\d+)(?=\\/browser\\/peggy\\.min\\.js)'",
     "lint": "eslint .",
+    "typecheck": "tsc --build && rimraf build/ts build/ts-cli build/ts-web-test",
     "docs": "cd docs && npm run build",
     "test": "node --experimental-vm-modules node_modules/jest/bin/jest.js",
     "test:web": "cd web-test && npm test",
@@ -46,7 +48,7 @@
     "deploy": "cpy --flat browser/peggy.min.js docs/vendor/peggy/",
     "coverage": "npm run rollup && npm run parser -- -m inline && npm test",
     "ts": "tsup",
-    "build": "npm run clean && npm run make && npm run lint && npm run audit",
+    "build": "npm run clean && npm run make && npm run typecheck && npm run lint && npm run audit",
     "make": "npm run parser && npm run ts && npm run examples && npm run docs && npm run headers && npm run deploy",
     "audit": "npm run test && npm run benchmark",
     "tidy": "rimraf build",
@@ -55,8 +57,8 @@
   },
   "devDependencies": {
     "@cto.af/ncurc": "^0.0.3",
-    "@peggyjs/eslint-config": "^6.0.19",
-    "@swc/core": "^1.16.31",
+    "@peggyjs/eslint-config": "^6.0.21",
+    "@swc/core": "^1.16.32",
     "@types/chai": "^4.3.20",
     "@types/jest": "^30.0.0",
     "@types/mocha": "^10.0.10",
@@ -72,17 +74,17 @@
     "glob": "^15.0.15",
     "jest": "^30.5.2",
     "package-extract": "^4.0.4",
-    "rimraf": "^6.1.5",
+    "rimraf": "^6.1.6",
     "source-map": "^0.8.0",
     "ts-jest": "^29.4.15",
     "tsup": "^9.0.0",
     "typescript": "npm:@typescript/typescript6@^6.0.2",
-    "typescript-eslint": "^8.76.0",
+    "typescript-eslint": "^8.77.0",
     "url": "^0.11.4"
   },
   "dependencies": {
     "@peggyjs/from-mem": "4.0.2",
-    "commander": "^14.0.3",
+    "commander": "^15.1.0",
     "source-map-generator": "2.0.7"
   },
   "browserslist": [
@@ -90,6 +92,6 @@
   ],
   "packageManager": "pnpm@12.30.1",
   "engines": {
-    "node": ">=22"
+    "node": ">=22.12.0"
   }
 }

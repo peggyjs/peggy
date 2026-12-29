@@ -10,6 +10,10 @@ Released: TBD
 
 ### Major Changes
 
+- The CLI now uses Commander 15 and runs as an ES module. Peggy's minimum
+  supported Node.js version is now 22.12.0. The CommonJS executable remains
+  available as a launcher for the ESM CLI. [#699](https://github.com/peggyjs/peggy/pull/699)
+
 ### New features
 
 - The default tracer now colorizes `rule.enter`, `rule.match`, and
