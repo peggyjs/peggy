@@ -10,8 +10,18 @@ Released: TBD
 
 ### Major Changes
 
+- The CLI now uses Commander 15 and runs as an ES module. Peggy's minimum
+  supported Node.js version is now 22.12.0. The CommonJS executable remains
+  available as a launcher for the ESM CLI. [#699](https://github.com/peggyjs/peggy/pull/699)
+- Peggy's browser bundle now targets ES2015 instead of ES5. Switching from
+  `tsup` to `tsc` and Rolldown reduced the size of `peggy.min.js` by about 39%.
+  [#712](https://github.com/peggyjs/peggy/pull/712)
+
 ### New features
 
+- Expanded automated coverage for parser error formatting, silent parsing,
+  compiler boundary cases, source maps, and CLI file watcher/output errors.
+  [#714](https://github.com/peggyjs/peggy/pull/714)
 - The default tracer now colorizes `rule.enter`, `rule.match`, and
   `rule.fail` events when `process.stdout` is a TTY.  Set `NO_COLOR` to
   turn color off, or `FORCE_COLOR` to turn it on when not on a TTY.
@@ -23,6 +33,10 @@ Released: TBD
   the cache. Before, a rule which first failed inside `!`, `&` or a named rule
   lost its expectations when it was tried again at the same position.
   [#708](https://github.com/peggyjs/peggy/issues/708)
+- The browser TypeScript declaration now exposes the `peggy` global,
+  matching the browser bundle. The main package declaration retains
+  the `PEG` namespace for backward compatibility.
+  [#712](https://github.com/peggyjs/peggy/pull/712)
 - A bare `\r` (old Mac OS line ending) now starts a new line in `location()`
   and error locations, as `\n` and `\r\n` do. Before, only `\n` was counted,
   so `format()` (which splits on all three) could show the wrong line.
@@ -67,19 +81,31 @@ Released: TBD
   compile with `"@" cannot be used with an action block`, although
   parentheses start a new pluck context and the same rule with a label,
   `start = "a" x:(@"b" "c") { return text(); }`, was accepted.
+  [#687](https://github.com/peggyjs/peggy/pull/687)
 - The CLI now uses the `-S/--start-rule` rule when testing with `-t` or `-T`,
   even if `--allowed-start-rules` lists another rule first or is `*`.
   `peggy --allowed-start-rules foo,bar -S bar -t 2` used to start from `foo`.
+  [#690](https://github.com/peggyjs/peggy/pull/690)
 - Code blocks with a backtick or an escaped newline are no longer re-indented
   in the generated parser. In a multi-line string the new indentation became
   part of the string, so an action could return a different string than the
   one written in the grammar.
   [#700](https://github.com/peggyjs/peggy/issues/700)
+- (chore) Peggy's own test setup now keeps test files out of coverage when the
+  path to the checkout contains regular expression characters, such as the dot
+  in `C:\dev\.work\peggy`. This made the "handles plugins" test fail.
+  [#686](https://github.com/peggyjs/peggy/issues/686)
 - Code in a repetition delimiter now gets the right value for the labels defined
   before the repetition when a boundary is a code block.  With
   `start = sep:. "a"|{ return 2; }, d:. &{ return d === sep; }|`, `sep` used to
   hold the result of the boundary code inside the delimiter, so `~a~a` failed to
   parse.
+  [#696](https://github.com/peggyjs/peggy/pull/696)
+- Workflows were updated.  node.js.yml now only runs MacOS on node 26, since
+  the MacOS runners on Github Actions have been quite unavailable recently.
+  The publish.yml script was simplified to rely on the
+  `github.event.release.prerelease` flag, and now does staged publishes.
+  [#710](https://github.com/peggyjs/peggy/pull/710)
 
 5.1.1
 -----

@@ -1,0 +1,11 @@
+{
+  "extends": "../tsconfig-base.json",
+  "include": ["**/*.js", "../package.json"],
+  "exclude": ["./node_modules", "./playwright-report", "./test-results"],
+  "compilerOptions": {
+    "outDir": "../build/ts-web-test",
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "types": ["node"]
+  }
+}

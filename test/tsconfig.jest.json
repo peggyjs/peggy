@@ -1,0 +1,9 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    // ts-jest warns with TS151001 unless this TypeScript default is explicit.
+    "esModuleInterop": true,
+    "module": "ESNext",
+    "moduleResolution": "Bundler"
+  }
+}

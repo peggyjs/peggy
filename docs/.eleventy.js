@@ -15,6 +15,9 @@ module.exports = function (eleventyConfig) {
     recursive: true,
   });
   eleventyConfig.addPassthroughCopy({
+    "../benchmark/css": "benchmark/css",
+    "../benchmark/json": "benchmark/json",
+    "../examples": "examples",
     "node_modules/jquery/dist/jquery.min.js": "vendor",
     "node_modules/file-saver/dist/FileSaver.min.js": "vendor",
     "node_modules/node-inspect-extracted/dist/inspect.js": "vendor",

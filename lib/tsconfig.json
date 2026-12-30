@@ -2,6 +2,7 @@
   "extends": "../tsconfig-base.json",
   "include": ["**/*.ts", "**/*.js"],
   "compilerOptions": {
+    "target": "ES2015",
     "types": []
   }
 }

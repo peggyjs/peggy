@@ -19,14 +19,8 @@ jobs:
           cache: pnpm
       - run: pnpm i -r
       - run: npm run build
-      - name: Get version of the project
-        id: vvver
-        uses: 'euberdeveloper/ga-project-version@main'
-      - name: Create Docs
-        if: ${{ !contains(steps.vvver.outputs.version, '-') }}
-        run: npm run docs
       - name: Deploy Docs
-        if: ${{ !contains(steps.vvver.outputs.version, '-') }}
+        if: ${{ !github.event.release.prerelease }}
         uses: peaceiris/actions-gh-pages@v4
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
@@ -34,8 +28,8 @@ jobs:
           publish_branch: docs
       - run: npm pkg delete devDependencies scripts pnpm browserslist packageManager
       - name: Publish full release
-        run: npm publish --access public --provenance
-        if: ${{ !contains(steps.vvver.outputs.version, '-') }}
+        run: npm stage publish --access public --provenance
+        if: ${{ !github.event.release.prerelease }}
       - name: Publish pre-release
-        run: npm publish --access public --provenance --tag pre
-        if: ${{ contains(steps.vvver.outputs.version, '-') }}
+        run: npm stage publish --access public --provenance --tag pre
+        if: ${{ github.event.release.prerelease }}

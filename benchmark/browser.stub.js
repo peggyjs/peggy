@@ -5,9 +5,6 @@
 const Runner = require("./runner.js");
 const benchmarks = require("./benchmarks.js");
 
-let BRANCH = location.hash.match(/branch=([^&]*)/i);
-BRANCH = BRANCH ? BRANCH[1] : "main";
-
 $("#run").click(() => {
   // Results Table Manipulation
 
@@ -48,15 +45,6 @@ $("#run").click(() => {
 
   // Main
 
-  // Each input is parsed multiple times and the results are averaged. We
-  // do this for two reasons:
-  //
-  //   1. To warm up the interpreter (PEG.js-generated parsers will be
-  //      most likely used repeatedly, so it makes sense to measure
-  //      performance after warming up).
-  //
-  //   2. To minimize random errors.
-
   const runCount = parseInt($("#run-count").val(), 10);
   const options = {
     cache: $("#cache").is(":checked"),
@@ -70,13 +58,12 @@ $("#run").click(() => {
 
   Runner.run(benchmarks, runCount, options, {
 
-    readFile(file) {
-      return $.ajax({
-        type: "GET",
-        url: `https://raw.githubusercontent.com/peggyjs/peggy/${BRANCH}/benchmark/${file}`,
-        dataType: "text",
-        async: false,
-      }).responseText;
+    async readFile(file) {
+      const response = await fetch(`/benchmark/${file}`);
+      if (!response.ok) {
+        throw new Error(`Could not load ${file} (HTTP ${response.status})`);
+      }
+      return response.text();
     },
 
     testStart() {
@@ -87,7 +74,7 @@ $("#run").click(() => {
       appendResult(
         "individual",
         test.title,
-        `https://github.com/peggyjs/peggy/blob/${BRANCH}/benchmark/${benchmark.id}/${test.file}`,
+        `/benchmark/${benchmark.id}/${test.file}`,
         inputSize,
         parseTime
       );
@@ -97,9 +84,9 @@ $("#run").click(() => {
       resultsTable.append(`
                 <tr class='heading'>
                     <th colspan='4'>
-                        <a href='https://github.com/pegjs/pegjs/blob/${BRANCH}/examples/${benchmark.id}.pegjs'> ${benchmark.title} </a>
+                        <a href='/examples/${benchmark.id}.pegjs'> ${benchmark.title} </a>
                     </th>
-                </tr>"
+                </tr>
             `);
     },
 
@@ -130,9 +117,11 @@ $("#run").click(() => {
       );
 
       $.scrollTo("max", { axis: "y", duration: 500 });
-      $("#run-count, #cache, #run").removeAttr("disabled");
     },
-
+  }).catch(error => {
+    $("<tr>").append($("<td colspan='4' role='alert'>").text(error.message)).appendTo(resultsTable);
+  }).finally(() => {
+    $("#run-count, #cache, #run").removeAttr("disabled");
   });
 });
 

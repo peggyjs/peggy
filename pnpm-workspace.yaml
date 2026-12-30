@@ -1,23 +1,15 @@
 packages:
   - docs
   - test/cli/fixtures/frags
-  - test/cli/fixtures/useFrag
+  - test/cli/fixtures/useFrags
   - web-test
-linkWorkspacePackages: true
 allowBuilds:
-  '@parcel/watcher': false
-  '@swc/core': true
-  esbuild: true
-  unrs-resolver: false
+  "@parcel/watcher": false
+linkWorkspacePackages: true
+minimumReleaseAgeExclude:
+  - "@peggyjs/eslint-config@6.0.21"
 overrides:
   "micromark-extension-math@3.1.0>katex": 0.19.1
   domutils: ~4.1.2
   glob: ~15.0.15
   minimatch: ~11.0.27
-minimumReleaseAgeExclude:
-  - '@isaacs/nonrecursive-glob-match@1.1.13'
-  - '@peggyjs/from-mem@4.0.2'
-  - glob@15.0.15
-  - minimatch@11.0.27
-  - package-extract@4.0.4
-  - path-scurry@4.1.6
