@@ -1778,5 +1778,24 @@ error: WARN(check): An expression may not consume any input and may always match
         error: /Can't use --multi-output with stdin/,
       });
     });
+
+    it("errors when two inputs have the same output file", async () => {
+      const subDir = path.join(tmpDir, "multi-sub");
+      await fs.promises.mkdir(subDir, { recursive: true });
+      const same = path.join(subDir, "multi1.pegjs");
+      await fs.promises.writeFile(same, "start = 'other'");
+
+      try {
+        await exec({
+          args: ["--multi-output", multiOutDir, grammar1, grammar2, same],
+          exitCode: 1,
+          error: /more than one input would be written to "multi1\.js"/,
+        });
+        expect(await fs.promises.readdir(multiOutDir)).toEqual([]);
+      } finally {
+        await fs.promises.unlink(same);
+        await fs.promises.rmdir(subDir);
+      }
+    });
   });
 });

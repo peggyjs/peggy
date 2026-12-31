@@ -297,6 +297,14 @@ async function refineOptions(cmd, inputFiles, cliOptions) {
     if (progOptions.inputFiles.includes("-")) {
       cmd.error("Can't use --multi-output with stdin input");
     }
+    const names = new Set();
+    for (const file of progOptions.inputFiles) {
+      const name = path.basename(file, path.extname(file));
+      if (names.has(name)) {
+        cmd.error(`Can't use --multi-output: more than one input would be written to "${name}.js"`);
+      }
+      names.add(name);
+    }
     progOptions.outputDir = progOptions.multiOutput;
   }
 
