@@ -115,7 +115,12 @@ declare namespace ast {
     initializer?: Initializer | Initializer[];
     /** List of all rules in that grammar. */
     rules: Rule[];
-
+    /**
+     * First definition of each name. Omitted from serialized ASTs.
+     * `compiler.compile()` trusts an existing map. Use the rule editing
+     * methods or update this map when editing rules before compilation.
+     */
+    readonly ruleMap: Map<string, Rule>;
     /**
      * Added by the `generateJs` pass and contains the JS code and the source
      * map for it.
@@ -132,6 +137,32 @@ declare namespace ast {
     importedNames?: string[];
     functions?: FunctionConst[];
     locations?: LocationRange[];
+
+    /**
+     * Append a rule. If the name is already defined, `ruleMap` continues
+     * to point to the first definition.
+     *
+     * @param rule The rule to append.
+     */
+    addRule(rule: Rule): void;
+
+    /**
+     * Remove the first definition of a rule. If another definition exists,
+     * `ruleMap` now points to it.
+     *
+     * @param name The name of the rule to remove.
+     * @returns `true` if a rule was removed, or `false` if the name was missing.
+     */
+    removeRule(name: string): boolean;
+
+    /**
+     * Rename the first definition, leaving references and start rules unchanged.
+     *
+     * @param oldName The name of the rule to rename.
+     * @param newName The new name for the rule.
+     * @returns `true` if the rule was found, or `false` if `oldName` was missing.
+     */
+    renameRule(oldName: string, newName: string): boolean;
   }
 
   /**
@@ -182,6 +213,8 @@ declare namespace ast {
     expression: Expression | Named;
     /** Added by the `generateBytecode` pass. */
     bytecode?: number[];
+    /** Zero-based position in grammar.rules when generateBytecode runs. */
+    index?: number;
   }
 
   /** Represents rule body if it has a name. */
@@ -1127,20 +1160,23 @@ export type ParserTracerEvent
   | { type: "rule.match"; rule: string; result: any; location: LocationRange };
 
 /**
- * Function that performs checking, transformation or analysis of the AST.
+ * Check, transform, or analyze the grammar AST.
  *
- * @param ast Reference to the parsed grammar. Pass can change it
- * @param options Options that was supplied to the `PEG.generate()` call.
- *        All passes shared the same options object
- * @param session An object that stores information about current compilation
- *        session and allows passes to report errors, warnings, and information
- *        messages. All passes shares the same session object
+ * @param ast The parsed grammar, which the pass can modify in place.
+ * @param options The compilation options shared by all passes.
+ * @param session The shared compilation session used to report diagnostics.
  */
-export type Pass = (
+export type PassFunction = (
   ast: ast.Grammar,
   options: ParserBuildOptions,
   session: Session
 ) => void;
+
+/** A compiler pass that can opt out of rebuilding the rule map. */
+export type Pass = PassFunction & {
+  /** Set to true when the pass leaves ast.ruleMap current, skipping a rebuild. */
+  preservesRuleMap?: boolean;
+};
 
 /**
  * List of possible compilation stages. Each stage consist of the one or

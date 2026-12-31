@@ -72,6 +72,60 @@ describe("plugin API", () => {
       peg.generate(grammar, generateOptions);
     });
 
+    it("keeps the rule map current across passes", () => {
+      const plugin = {
+        use(config) {
+          config.passes.prepare.push(ast => {
+            expect(ast.ruleMap.get("remote")).to.equal(ast.rules[3]);
+          });
+          config.passes.transform.unshift(ast => {
+            const target = ast.ruleMap.get("target");
+            target.name = "renamed";
+            ast.rules[0].expression.name = target.name;
+          }, ast => {
+            expect(ast.ruleMap.has("target")).to.equal(false);
+            expect(ast.ruleMap.get("renamed")).to.equal(ast.rules[1]);
+          });
+        },
+      };
+
+      const ast = peg.generate([
+        "import remote from './remote.js'",
+        "start = target",
+        "target = remote 'a'",
+        "unused = 'b'",
+      ].join("\n"), { plugins: [plugin], output: "ast", format: "es" });
+      expect(ast.ruleMap.has("unused")).to.equal(false);
+      expect(ast.ruleMap.size).to.equal(ast.rules.length);
+      for (const rule of ast.rules) {
+        expect(ast.ruleMap.get(rule.name)).to.equal(rule);
+      }
+    });
+
+    it("skips the rebuild for passes that preserve the rule map", () => {
+      let rebuilds = 0;
+      function edit(ast) {
+        const map = ast.ruleMap;
+        map.clear = () => {
+          rebuilds++;
+          Map.prototype.clear.call(map);
+        };
+        const [rule] = peg.parser.parse("added = 'a'").rules;
+        ast.addRule(rule);
+        ast.renameRule("added", "target");
+      }
+      edit.preservesRuleMap = true;
+      const plugin = {
+        use(config) {
+          config.passes.prepare.unshift(edit);
+        },
+      };
+
+      const parser = peg.generate("start = target", { plugins: [plugin] });
+      expect(parser.parse("a")).to.equal("a");
+      expect(rebuilds).to.equal(0);
+    });
+
     it("can replace parser", () => {
       const plugin = {
         use(config) {
@@ -168,6 +222,27 @@ describe("plugin API", () => {
       expect(parser.parse("x", { startRule: "a" })).to.equal("x");
       expect(parser.parse("x", { startRule: "b" })).to.equal("x");
       expect(parser.parse("x", { startRule: "c" })).to.equal("x");
+    });
+
+    it("keeps cache keys distinct when a plugin omits rule indexes", () => {
+      const plugin = {
+        use(config) {
+          config.passes.generate.splice(1, 0, ast => {
+            ast.rules = ast.rules.map(rule => {
+              const copy = { ...rule };
+              delete copy.index;
+              return copy;
+            });
+          });
+        },
+      };
+      const parser = peg.generate("start = a / b\na = 'aa'\nb = 'bb'", {
+        cache: true,
+        plugins: [plugin],
+      });
+
+      // A cached failure for a at offset zero must not prevent b from matching.
+      expect(parser.parse("bb")).to.equal("bb");
     });
 
     it("can munge the bytecode", () => {

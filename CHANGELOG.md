@@ -19,6 +19,12 @@ Released: TBD
 
 ### New features
 
+- Improved parser generation performance, particularly for large grammars.
+  Plugins can look up rules by name with `ast.ruleMap` and edit definitions
+  with `ast.addRule()`, `ast.removeRule()`, and `ast.renameRule()`. Passes
+  that keep the map current can set `preservesRuleMap` to skip rebuilding
+  it. Rule nodes now include an `index` after bytecode generation.
+  [#717](https://github.com/peggyjs/peggy/pull/717)
 - Expanded automated coverage for parser error formatting, silent parsing,
   compiler boundary cases, source maps, and CLI file watcher/output errors.
   [#714](https://github.com/peggyjs/peggy/pull/714)

@@ -4,10 +4,35 @@
 const chai = require("chai");
 const parser = require("../../lib/parser");
 const compiler = require("../../lib/compiler/index");
+const op = require("../../lib/compiler/opcodes");
 
 const expect = chai.expect;
 
 describe("Peggy compiler", () => {
+  it("uses the existing rule map without rebuilding it", () => {
+    const ast = parser.parse("start = 'a'");
+    ast.renameRule("start", "renamed");
+    ast.ruleMap.clear = () => { throw new Error("Unexpected rebuild"); };
+    const generated = compiler.compile(ast, compiler.passes);
+    expect(generated.parse("a")).to.equal("a");
+  });
+
+  it("restores the rule API on a deserialized grammar", () => {
+    const ast = JSON.parse(JSON.stringify(parser.parse("start = 'a'")));
+    compiler.compile(ast, compiler.passes);
+    expect(ast.ruleMap.get("start")).to.equal(ast.rules[0]);
+    expect(ast.addRule).to.be.a("function");
+  });
+
+  it("attaches rule methods to a custom grammar with its own map", () => {
+    const ast = { ...parser.parse("start = 'a'") };
+    const map = new Map([["start", ast.rules[0]]]);
+    ast.ruleMap = map;
+    compiler.compile(ast, compiler.passes);
+    expect(ast.ruleMap).to.equal(map);
+    expect(ast.addRule).to.be.a("function");
+  });
+
   it("checks start rules", () => {
     const ast = parser.parse("foo='1'");
     expect(compiler.compile(ast, compiler.passes)).to.be.an("object");
@@ -81,6 +106,16 @@ describe("Peggy compiler", () => {
         grammarSource: { toString() { return ""; } },
       })).to.throw("Must provide grammarSource (as a string or GrammarLocation) in order to generate source maps");
     }
+  });
+
+  it("indexes forward references after unused rules are removed", () => {
+    const ast = parser.parse("start = target\nunused = 'x'\ntarget = 'ab'");
+    compiler.compile(ast, compiler.passes, { output: "ast", cache: true });
+
+    expect(ast.rules.map(rule => [rule.name, rule.index])).to.eql([
+      ["start", 0], ["target", 1],
+    ]);
+    expect(ast.rules[0].bytecode).to.eql([op.RULE, 1]);
   });
 
   it("generates correct bytecode for always-match alternatives", () => {

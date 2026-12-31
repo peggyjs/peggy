@@ -1860,7 +1860,9 @@ export function use(config, options) {
 
     <ul>
       <li><code>ast</code> — the AST created by the
-        <code>config.parser.parse()</code> method
+        <code>config.parser.parse()</code> method. Its <code>ruleMap</code>
+        maps each rule name to the first matching node in <code>ast.rules</code>.
+        The map and rule editing methods are omitted from JSON output.
       </li>
       <li><code>options</code> — compilation options passed to the
         <code>peggy.compiler.compile()</code> method. If parser generation is
@@ -1870,6 +1872,30 @@ export function use(config, options) {
       <li><code>session</code> — a <a href="#session-api"><code>Session</code></a>
         object that allows raising errors, warnings and informational messages</li>
     </ul>
+
+    <p>These methods update <code>ast.rules</code> and <code>ast.ruleMap</code>
+      together:</p>
+    <ul>
+      <li><code>ast.addRule(rule)</code> appends a rule.</li>
+      <li><code>ast.removeRule(name)</code> removes the first definition.</li>
+      <li><code>ast.renameRule(oldName, newName)</code> renames the first
+        definition. Update references and <code>options.allowedStartRules</code>
+        separately when needed.</li>
+    </ul>
+    <p>Removal and renaming return <code>false</code> if the rule is missing
+      and <code>true</code> otherwise. For duplicate names, the map always
+      points to the first definition in grammar order.</p>
+    <p><code>peggy.compiler.compile()</code> builds the map only if it is
+      missing, as it may be on a custom parser's AST or one loaded from JSON.
+      If you supply a map or edit a parsed grammar before calling
+      <code>compile()</code>, use the methods above or keep the map in sync
+      with <code>ast.rules</code> yourself. The compiler trusts an existing
+      map without checking its contents.</p>
+    <p>Peggy rebuilds the map after each plugin pass by default. Set
+      <code>pass.preservesRuleMap = true</code> to skip this step if the pass
+      leaves the map accurate. For example, a pass that only reads the grammar
+      or uses the methods above can opt in. A pass that edits the rules array
+      directly must keep the map current for lookups within that pass.</p>
   </dd>
 
   <dt><code>reservedWords</code></dt>
