@@ -78,6 +78,9 @@ Released: TBD
   parentheses start a new pluck context and the same rule with a label,
   `start = "a" x:(@"b" "c") { return text(); }`, was accepted.
   [#687](https://github.com/peggyjs/peggy/pull/687)
+- Check nested repetition expressions for possible infinite loops, including
+  those inside consuming `*`, `+`, and bounded repetition expressions.
+  [#674](https://github.com/peggyjs/peggy/issues/674)
 - The CLI now uses the `-S/--start-rule` rule when testing with `-t` or `-T`,
   even if `--allowed-start-rules` lists another rule first or is `*`.
   `peggy --allowed-start-rules foo,bar -S bar -t 2` used to start from `foo`.
