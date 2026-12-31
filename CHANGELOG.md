@@ -38,6 +38,7 @@ Released: TBD
 - `--multi-output` now reports an error when two input files would be written
   to the same output file. Before, the later parser silently replaced the
   earlier one.
+  [#718](https://github.com/peggyjs/peggy/pull/718)
 - The browser TypeScript declaration now exposes the `peggy` global,
   matching the browser bundle. The main package declaration retains
   the `PEG` namespace for backward compatibility.
