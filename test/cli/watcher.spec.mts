@@ -1,9 +1,17 @@
 // This is typescript so that it only runs in node contexts, not on the web
 
 import Watcher from "../../bin/watcher.js";
+import fs from "fs";
+import os from "os";
 import path from "path";
 
 const testFile = import.meta.filename;
+
+function sleep(intervals: number): Promise<void> {
+  return new Promise(resolve => {
+    setTimeout(resolve, Watcher.interval * intervals);
+  });
+}
 
 describe("watches files", () => {
   it("is safe to close twice", async () => {
@@ -52,8 +60,73 @@ describe("watches files", () => {
       setTimeout(() => {
         expect(count).toBe(2);
         w.close().then(done);
-      }, Watcher.interval * 0.5);
+      }, Watcher.interval * 5);
     }, Watcher.interval * 5);
+  });
+
+  describe("with temporary files", () => {
+    let dir = "";
+    let first = "";
+    let second = "";
+
+    beforeEach(() => {
+      dir = fs.mkdtempSync(path.join(os.tmpdir(), "peggy-watcher-"));
+      first = path.join(dir, "first.peggy");
+      second = path.join(dir, "second.peggy");
+      fs.writeFileSync(first, "old");
+      fs.writeFileSync(second, "old");
+    });
+
+    afterEach(() => {
+      fs.rmSync(dir, { recursive: true });
+    });
+
+    it("does not miss the last of several changes", async () => {
+      const w = new Watcher(first, second);
+      let seen: string[] = [];
+      w.on("change", () => {
+        seen = [first, second].map(fn => fs.readFileSync(fn, "utf8"));
+      });
+      await sleep(5);
+      expect(seen).toEqual(["old", "old"]);
+
+      fs.writeFileSync(first, "");
+      w.watchers[0].emit("change", "change", "first.peggy");
+      await sleep(0.25);
+      fs.writeFileSync(first, "new");
+      w.watchers[0].emit("change", "change", "first.peggy");
+      await sleep(0.25);
+      fs.writeFileSync(second, "new");
+      w.watchers[0].emit("change", "change", "second.peggy");
+      await sleep(5);
+      expect(seen).toEqual(["new", "new"]);
+      await w.close();
+    });
+
+    it("skips changed files that no longer exist", async () => {
+      const w = new Watcher(first, second);
+      const changed: string[] = [];
+      await sleep(5);
+      w.on("change", fn => changed.push(fn));
+
+      fs.rmSync(first);
+      w.watchers[0].emit("change", "rename", "first.peggy");
+      w.watchers[0].emit("change", "change", "second.peggy");
+      await sleep(5);
+      expect(changed).toEqual([second]);
+      await w.close();
+    });
+
+    it("does not report a change after closing", async () => {
+      const w = new Watcher(first);
+      let count = 0;
+      w.on("change", () => count++);
+      w.pending.add(first);
+      const notified = w.notify();
+      await w.close();
+      await notified;
+      expect(count).toBe(0);
+    });
   });
 
   it("closes after an error", done => {
