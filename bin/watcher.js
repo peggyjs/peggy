@@ -33,8 +33,9 @@ class Watcher extends EventEmitter {
     const resolved = new Set(filenames.map(fn => path.resolve(fn)));
     const dirs = new Set([...resolved].map(fn => path.dirname(fn)));
 
-    this.timeout = null;
+    this.timeout = undefined;
     this.watchers = [];
+    this.pending = new Set();
 
     for (const dir of dirs) {
       const changed = (/** @type {string} */_typ, /** @type {string} */fn) => {
@@ -44,19 +45,14 @@ class Watcher extends EventEmitter {
         const filename = path.join(dir, fn);
         // Might be a different file changing in one of the target dirs
         if (resolved.has(filename)) {
-          if (!this.timeout) {
-            fs.stat(filename, (er, stats) => {
-              if (!er && stats.isFile()) {
-                this.emit("change", filename, stats);
-              }
-            });
-          } else {
-            clearTimeout(this.timeout);
-          }
+          this.pending.add(filename);
+          clearTimeout(this.timeout);
 
-          // De-bounce, across all files
+          // De-bounce, across all files.  Wait until the changes stop, so that
+          // the last one is never missed.
           this.timeout = setTimeout(() => {
-            this.timeout = null;
+            this.timeout = undefined;
+            this.notify();
           }, Watcher.interval);
         }
       };
@@ -86,6 +82,27 @@ class Watcher extends EventEmitter {
   }
 
   /**
+   * Emit a single "change" event for all of the pending changes, with the
+   * first changed file that still exists.
+   *
+   * @returns {Promise<void>}
+   */
+  async notify() {
+    const filenames = [...this.pending];
+    this.pending.clear();
+    for (const filename of filenames) {
+      const stats = await fs.promises.stat(filename).catch(() => null);
+      if (typeof this.timeout === "symbol") {
+        return; // Closed in the meantime
+      }
+      if (stats?.isFile()) {
+        this.emit("change", filename, stats);
+        return;
+      }
+    }
+  }
+
+  /**
    * Close the watcher.  Safe to call multiple times.
    *
    * @returns {Promise<void>} Always resolves.
@@ -94,11 +111,9 @@ class Watcher extends EventEmitter {
     // Stop any more events from firing, immediately
     const t = this.timeout;
 
-    if (t) {
-      if (typeof t !== "symbol") {
-        this.timeout = CLOSING;
-        clearTimeout(t);
-      }
+    if (typeof t !== "symbol") {
+      this.timeout = CLOSING;
+      clearTimeout(t);
     }
 
     const p = [];

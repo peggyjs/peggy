@@ -102,6 +102,11 @@ Released: TBD
   The publish.yml script was simplified to rely on the
   `github.event.release.prerelease` flag, and now does staged publishes.
   [#710](https://github.com/peggyjs/peggy/pull/710)
+- `-w/--watch` no longer misses a change that comes within 100 ms of another
+  one, for example when an editor saves a file in two steps or several grammar
+  files are saved at once. The output used to stay outdated until the next
+  change. Peggy now waits until the files have not changed for 100 ms.
+  [#716](https://github.com/peggyjs/peggy/pull/716)
 
 5.1.1
 -----
