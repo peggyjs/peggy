@@ -3088,6 +3088,74 @@ describe("generated parser behavior", () => {
           });
         });
 
+        it("builds message correctly for unicode property escapes in classes", () => {
+          [
+            "[\\p{L}]u",
+            "[^\\p{Lu}\\P{ASCII}]u",
+            "[_\\-\\p{Script=Greek}]u",
+            "[\\\\p{L}]", // Escaped backslash, not a property escape
+          ].forEach(cls => {
+            const parser = peg.generate(`start = ${cls}`, options);
+
+            expect(parser).to.failToParse("", {
+              message: `Expected ${cls} but end of input found.`,
+            });
+          });
+        });
+
+        it("builds message correctly for other escapes in classes", () => {
+          [
+            ["[\\u0041\\u{42}\\x43]", "[ABC]"],
+            ["[\\u0041-\\u005A]u", "[A-Z]u"],
+            ["[\\u{1F600}]u", "[\u{1F600}]u"],
+            ["[\\u200B\\n\\0]", "[\\u{200B}\\n\\0]"],
+            ["[\\u005Cp{L}]u", "[\\\\p{L}]u"], // Backslash, not a property escape
+          ].forEach(([cls, printed]) => {
+            const parser = peg.generate(`start = ${cls}`, options);
+
+            expect(parser).to.failToParse("", {
+              message: `Expected ${printed} but end of input found.`,
+            });
+          });
+        });
+
+        it("builds message correctly for runs of backslashes in classes", () => {
+          // An odd run ends in an escape, an even run is only backslashes.
+          [
+            [String.raw`[\p{L}]`, String.raw`[\p{L}]u`],
+            [String.raw`[\\p{L}]`, String.raw`[\\p{L}]`],
+            [String.raw`[\\\p{L}]`, String.raw`[\\\p{L}]u`],
+            [String.raw`[\\\\p{L}]`, String.raw`[\\\\p{L}]`],
+            [String.raw`[\\\\\P{L}]`, String.raw`[\\\\\P{L}]u`],
+            [String.raw`[!-\\\p{L}]`, String.raw`[!-\\\p{L}]u`],
+            [String.raw`[\\u{41}]`, String.raw`[\\u{41}]`],
+            [String.raw`[\\\u{41}]`, String.raw`[\\A]`],
+            [String.raw`[\\\\u{41}]`, String.raw`[\\\\u{41}]`],
+            [String.raw`[\\n]`, String.raw`[\\n]`],
+            [String.raw`[\\\n]`, String.raw`[\\\n]`],
+            [String.raw`[\\\\n]`, String.raw`[\\\\n]`],
+            [String.raw`[\\\]]`, String.raw`[\\\]]`],
+            [String.raw`[\\\\]`, String.raw`[\\\\]`],
+            [String.raw`[\\\a]`, String.raw`[\\a]`],
+          ].forEach(([cls, printed]) => {
+            const printedU = printed.endsWith("u") ? printed : `${printed}u`;
+
+            // The printed class is itself valid, and prints as itself.
+            [
+              [cls, printed],
+              [printed, printed],
+              [`${cls}u`, printedU],
+              [printedU, printedU],
+            ].forEach(([source, expected]) => {
+              const parser = peg.generate(`start = ${source}`, options);
+
+              expect(parser).to.failToParse("", {
+                message: `Expected ${expected} but end of input found.`,
+              });
+            });
+          });
+        });
+
         it("builds message correctly with one alternative", () => {
           const parser = peg.generate("start = 'a'", options);
 

@@ -105,6 +105,10 @@ Released: TBD
   The publish.yml script was simplified to rely on the
   `github.event.release.prerelease` flag, and now does staged publishes.
   [#710](https://github.com/peggyjs/peggy/pull/710)
+- Unicode property escapes in character classes are no longer printed with a
+  doubled backslash in error messages.  `[\p{L}]u` used to be reported as
+  `Expected [\\p{L}]u but "1" found.`
+  [#704](https://github.com/peggyjs/peggy/issues/704)
 
 5.1.1
 -----
