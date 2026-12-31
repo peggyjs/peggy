@@ -35,6 +35,10 @@ Released: TBD
 
 ### Bug fixes
 
+- With `cache: true`, a syntax error now lists the same expectations as without
+  the cache. Before, a rule which first failed inside `!`, `&` or a named rule
+  lost its expectations when it was tried again at the same position.
+  [#708](https://github.com/peggyjs/peggy/issues/708)
 - The browser TypeScript declaration now exposes the `peggy` global,
   matching the browser bundle. The main package declaration retains
   the `PEG` namespace for backward compatibility.
