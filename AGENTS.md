@@ -28,6 +28,7 @@ The package manifest currently identifies the project as `peggy` version `5.1.1`
 - All `.js` test scripts under `test/` except the CLI tests in `test/cli/` must also run in the browser. Do not rely on Node.js built-in modules, Node-only packages, or unguarded Node.js globals.
 - Rolldown automatically discovers `test/**/*.spec.js` outside `test/cli/` and `node_modules/` when building the browser test bundle.
 - TypeScript project references are configured in the root `tsconfig.json`.
+- For every change to `lib/peg.d.ts`, add a corresponding type test in `test/types/peg.test-d.ts`.
 - The CLI's in-memory module loader dependency is `@peggyjs/from-mem` 4.0.2.
 
 The executable `bin/peggy.js` is a CommonJS launcher that dynamically imports the ESM CLI in `bin/peggy-cli.mjs`. The CLI's options and utilities are ESM modules (`opts.mjs` and `utils.mjs`); `watcher.js` remains CommonJS and is loaded lazily.

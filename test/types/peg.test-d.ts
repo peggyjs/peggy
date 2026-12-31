@@ -149,6 +149,8 @@ describe("peg.d.ts", () => {
   it("compiles with source map", () => {
     const ast = peggy.parser.parse(src);
     expectExact<peggy.ast.Grammar>()(ast)();
+    const first = ast.ruleMap.get(ast.rules[0].name);
+    expectExact<peggy.ast.Rule | undefined>()(first)();
 
     const p1 = peggy.compiler.compile(
       ast,
@@ -185,6 +187,18 @@ describe("peg.d.ts", () => {
     expectExact<string>()(p4)();
   });
 
+  it("types passes that maintain the rule map", () => {
+    function edit(ast: peggy.ast.Grammar): void {
+      expectExact<Map<string, peggy.ast.Rule>>()(ast.ruleMap)();
+      expectExact<boolean>()(ast.renameRule("a", "b"))();
+      expectExact<boolean>()(ast.removeRule("b"))();
+    }
+    const editRules: peggy.PassFunction = edit;
+    const pass: peggy.Pass = editRules;
+    expectExact<boolean | undefined>()(pass.preservesRuleMap)();
+    pass.preservesRuleMap = true;
+  });
+
   it("creates an AST", () => {
     const grammar = peggy.parser.parse(src);
 
@@ -199,7 +213,7 @@ describe("peg.d.ts", () => {
       },
       location: grammar.location,
     });
-    grammar.rules.push({
+    grammar.addRule({
       type: "rule",
       name: "bar",
       nameLocation: grammar.location,
@@ -212,6 +226,7 @@ describe("peg.d.ts", () => {
       },
       location: grammar.location,
     });
+    expectExact<(rule: peggy.ast.Rule) => void>()(grammar.addRule)();
 
     expectExact<peggy.ast.Grammar>()(grammar)();
     type AstTypes = peggy.ast.AllNodes["type"];
@@ -574,6 +589,7 @@ describe("peg.d.ts", () => {
       }
     );
     expectExact<peggy.Parser>()(parser)();
+    expectExact<number | undefined>()(ast.rules[0].index)();
     expectExact<peggy.ast.MatchResult | undefined>()(ast.rules[0].match)();
     expect(ast.rules[0].match).toBe(0);
   });

@@ -22,6 +22,8 @@
 // [1] http://www.ecma-international.org/publications/standards/Ecma-262.htm
 
 {{
+const asts = require("./compiler/asts");
+
 const OPS_TO_PREFIXED_TYPES = {
   "$": "text",
   "&": "simple_and",
@@ -45,15 +47,22 @@ const OPS_TO_SEMANTIC_PREDICATE_TYPES = {
 // ---- Syntactic Grammar -----
 
 Grammar
-  = imports:ImportDeclarations topLevelInitializer:(__ @TopLevelInitializer)? initializer:(__ @Initializer)? __ rules:(@Rule __)+ {
-      return {
+  = ast:GrammarHeader (rule:Rule __ { ast.addRule(rule); })+ {
+      ast.location = location();
+      return ast;
+    }
+
+GrammarHeader
+  = imports:ImportDeclarations
+    topLevelInitializer:(__ @TopLevelInitializer)?
+    initializer:(__ @Initializer)? __ {
+      return asts.initRuleMap({
         type: "grammar",
         imports,
         topLevelInitializer,
         initializer,
-        rules,
-        location: location(),
-      };
+        rules: [],
+      });
     }
 
 // Alternate entry point to split JS into imports and not-imports.

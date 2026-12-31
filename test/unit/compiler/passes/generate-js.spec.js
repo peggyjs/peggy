@@ -15,17 +15,8 @@ describe("compiler pass |generateJS|", () => {
   const session = new Session({});
 
   describe("coverage", () => {
-  /** @type {PEG.ast.Grammar} */
-    const ast = {
-      type: "grammar",
-      imports: [],
-      rules: [],
-      location: {
-        source: "",
-        start: { line:1, column:1, offset:0 },
-        end: { line:1, column:1, offset:0 },
-      },
-    };
+    const ast = peg.parser.parse("start = 'a'");
+    ast.removeRule("start");
     const options
       = /** @type {PEG.ParserBuildOptions} */({});
 
