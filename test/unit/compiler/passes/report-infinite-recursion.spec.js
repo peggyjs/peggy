@@ -158,6 +158,18 @@ describe("compiler pass |reportInfiniteRecursion|", () => {
       expect(pass).to.reportError("start = ''| 42 , start|");
     });
 
+    it("reports left recursion for expression once", () => {
+      // |reportError| throws on the first error, |haveErrors| continues like
+      // the compiler does
+      expect(pass).to.haveErrors("start = start| .. , ','|", 1);
+      expect(pass).to.haveErrors("start = start|0.. , ','|", 1);
+      expect(pass).to.haveErrors("start = start|1.. , ','|", 1);
+      expect(pass).to.haveErrors("start = start| ..3, ','|", 1);
+      expect(pass).to.haveErrors("start = start|2..3, ','|", 1);
+      expect(pass).to.haveErrors("start = start| 42 , ','|", 1);
+      expect(pass).to.haveErrors("start = item|1.., ','|; item = start / 'a'", 1);
+    });
+
     it("does not inifinite loop", () => {
       // From https://github.com/peggyjs/peggy/issues/379
       expect(pass).to.reportError(`

@@ -106,6 +106,10 @@ Released: TBD
   hold the result of the boundary code inside the delimiter, so `~a~a` failed to
   parse.
   [#696](https://github.com/peggyjs/peggy/pull/696)
+- Left recursion in a repetition with a delimiter, for example
+  `sum = sum|1.., "+"|`, is now reported as a `GrammarError`.  It used to
+  make `generate()` throw `RangeError: Maximum call stack size exceeded`.
+  [#711](https://github.com/peggyjs/peggy/pull/711)
 - Workflows were updated.  node.js.yml now only runs MacOS on node 26, since
   the MacOS runners on Github Actions have been quite unavailable recently.
   The publish.yml script was simplified to rely on the
