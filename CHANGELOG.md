@@ -35,6 +35,11 @@ Released: TBD
 
 ### Bug fixes
 
+- Case-insensitive single-character literals are no longer merged into a
+  character class when the two forms match different Unicode characters.
+  For example, `"k"i / "x"i` no longer turns `"k"i` into `[kx]i`, which
+  stopped matching KELVIN SIGN even though `"k"i` alone matched it.
+  [#720](https://github.com/peggyjs/peggy/pull/720)
 - The browser TypeScript declaration now exposes the `peggy` global,
   matching the browser bundle. The main package declaration retains
   the `PEG` namespace for backward compatibility.

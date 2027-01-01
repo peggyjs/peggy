@@ -289,6 +289,27 @@ describe("generated parser behavior", () => {
           expect(parser).to.parse("İx", ["İ", "x"]);
         });
 
+        it("matches case-insensitive literals consistently when merged with alternatives", () => {
+          const cases = [
+            ["'k'i", "\u212A"], // KELVIN SIGN
+            ["'ω'i", "\u2126"], // OHM SIGN
+            ["'å'i", "\u212B"], // ANGSTROM SIGN
+            ["'ß'i", "\u1E9E"], // LATIN CAPITAL LETTER SHARP S
+          ];
+          for (const [literal, input] of cases) {
+            const alone = peg.generate(`start = ${literal}`, options);
+            const merged = peg.generate(`start = ${literal} / 'x'i`, options);
+
+            expect(alone).to.parse(input);
+            expect(merged).to.parse(input);
+          }
+
+          const micro = peg.generate("start = 'µ'i", options);
+          const microMerged = peg.generate("start = 'µ'i / 'x'i", options);
+          expect(micro).to.failToParse("\u03BC");
+          expect(microMerged).to.failToParse("\u03BC");
+        });
+
         it("matches a NUL followed by a digit", () => {
           const parser = peg.generate("start = '\\x001'", options);
 

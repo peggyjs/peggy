@@ -143,6 +143,28 @@ describe("compiler pass |mergeCharacterClasses|", () => {
     );
   });
 
+  it("Doesn't merge case-insensitive literals whose class matching would differ", () => {
+    expect(pass).to.changeAST(
+      "start = 'k'i / 'x'i / 'ω'i",
+      {
+        rules: [
+          {
+            name: "start",
+            expression: {
+              type: "choice",
+              alternatives: [
+                { type: "literal", value: "k", ignoreCase: true },
+                { type: "literal", value: "x", ignoreCase: true },
+                { type: "literal", value: "ω", ignoreCase: true },
+              ],
+            },
+          },
+        ],
+      },
+      { allowedStartRules: ["start"] }
+    );
+  });
+
   it("Doesn't merge inappropriately", () => {
     expect(pass).to.changeAST(
       [
