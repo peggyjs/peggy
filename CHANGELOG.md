@@ -35,6 +35,10 @@ Released: TBD
 
 ### Bug fixes
 
+- Combining multiple grammars with `peg.generate([...])` or the CLI now
+  preserves `import` declarations from the second and subsequent grammars
+  instead of dropping them.
+  [#713](https://github.com/peggyjs/peggy/pull/713)
 - The browser TypeScript declaration now exposes the `peggy` global,
   matching the browser bundle. The main package declaration retains
   the `PEG` namespace for backward compatibility.

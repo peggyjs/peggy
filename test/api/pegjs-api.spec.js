@@ -374,6 +374,59 @@ describe("Peggy API", () => {
       peg.generate("start = 'a'", { grammarSource: 42 });
     });
 
+    describe("combines multiple grammars", () => {
+      it("keeps imports from all grammars in order", () => {
+        const source = peg.generate([
+          {
+            source: "first.peggy",
+            text: 'import * as first from "./first.js"\nstart = first.a second.b named side',
+          },
+          {
+            source: "second.peggy",
+            text: 'import * as second from "./second.js"\nimport { named } from "./named.js"\nimport "./side.js"\nside = "s"',
+          },
+        ], { output: "source", format: "es" });
+
+        expect(source).to.match(/import \* as peg\$import0 from "\.\/first\.js";/);
+        expect(source).to.match(/import \* as peg\$import1 from "\.\/second\.js";/);
+        expect(source).to.match(/import \* as peg\$import2 from "\.\/named\.js";/);
+        expect(source).to.match(/import \* as peg\$import3 from "\.\/side\.js";/);
+        expect(source).to.match(/peg\$callLibrary\(peg\$import0, "a"\)/);
+        expect(source).to.match(/peg\$callLibrary\(peg\$import1, "b"\)/);
+        expect(source).to.match(/peg\$callLibrary\(peg\$import2, "named"\)/);
+      });
+
+      it("keeps imports when only a later grammar has them", () => {
+        const source = peg.generate([
+          {
+            source: "first.peggy",
+            text: "start = foo",
+          },
+          {
+            source: "second.peggy",
+            text: 'import { foo } from "./foo.js"\nother = "x"',
+          },
+        ], { output: "source", format: "commonjs" });
+
+        expect(source).to.match(/const peg\$import0 = require\("\.\/foo\.js"\);/);
+      });
+
+      it("reports duplicate namespace imports across grammars", () => {
+        expect(() => {
+          peg.generate([
+            {
+              source: "first.peggy",
+              text: 'import * as lib from "./first.js"\nstart = lib.a',
+            },
+            {
+              source: "second.peggy",
+              text: 'import * as lib from "./second.js"\nother = lib.b',
+            },
+          ], { output: "source", format: "es" });
+        }).to.throw(peg.GrammarError, 'Module "lib" is already imported');
+      });
+    });
+
     describe("generates source map", () => {
       function findLocationOf(input, chunk, source) {
         const offset = chunk instanceof RegExp
